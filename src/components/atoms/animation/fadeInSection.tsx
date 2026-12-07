@@ -7,22 +7,23 @@ import { memo } from "react";
 type Props = {
     children: React.ReactNode;
     delay?: number;
+    className?: string;
 };
 
 const variants = {
-    hidden: { opacity: 0, y: 12 },
-    visible: { opacity: 1, y: 0 },
+    visible: { opacity: [0.35, 1], y: [14, 0] },
 };
 
-export default memo(function FadeInSection({ children, delay = 0 }: Props) {
+export default memo(function FadeInSection({ children, delay = 0, className }: Props) {
     const reducedMotion = useReducedMotion();
     return (
         <motion.div
-            initial={reducedMotion ? false : "hidden"}
-            whileInView="visible"
-            viewport={{ once: true, margin: "0px 0px -48px 0px" }}
+            className={className}
+            initial={false}
+            whileInView={reducedMotion ? undefined : "visible"}
+            viewport={{ once: true, margin: "0px 0px -28px 0px" }}
             variants={variants}
-            transition={{ duration: reducedMotion ? 0 : 0.3, delay: reducedMotion ? 0 : delay }}
+            transition={{ duration: 0.42, ease: "easeOut", delay }}
         >
             {children}
         </motion.div>

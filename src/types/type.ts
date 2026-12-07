@@ -7,6 +7,8 @@ export interface DetailDataType {
     skills: string[];
     motivation: string;
     overview: string[];
+    roles?: string[];
+    results?: string[];
     learned: {
         title: string;
         content: string[];

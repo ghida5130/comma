@@ -1,0 +1,43 @@
+const screenSizes: Record<string, readonly [width: number, height: number]> = {
+    "01-dashboard-full": [1585, 1356],
+    "02-task-request": [1600, 1000],
+    "03-agent-conversation": [1600, 1000],
+    "04-team-space": [1600, 1000],
+    "05-source-map": [1600, 1000],
+    bbd_main: [1888, 940],
+    bbd_1: [1333, 943],
+    bbd_2: [1309, 943],
+    bbd_3: [1336, 747],
+    onMaeum_main: [1903, 940],
+    onMaeum_1: [385, 843],
+    onMaeum_2: [384, 846],
+    meleti_1: [1700, 900],
+    meleti_2: [1700, 900],
+    meleti_3: [1700, 900],
+    meleti_4: [384, 858],
+    meleti_5: [382, 844],
+    gordi_main: [2705, 1491],
+    gordi_1: [2391, 1511],
+    gordi_2: [2695, 1505],
+    gordi_3: [2055, 1369],
+    gordi_4: [2321, 1440],
+    gordi_5: [1611, 1163],
+    milliulsan_1: [1686, 848],
+    milliulsan_2: [1686, 848],
+    milliulsan_3: [1686, 848],
+    milliulsan_4: [1686, 848],
+    lumos_main: [388, 847],
+    lumos_1: [388, 849],
+    lumos_2: [387, 849],
+    millivie_1: [1700, 900],
+    millivie_2: [1700, 900],
+    millivie_3: [1700, 900],
+    millivie_4: [1700, 900],
+    traveldamoa_1: [3313, 2339],
+    traveldamoa_2: [3313, 2339],
+};
+
+export function studioScreenSize(src: string) {
+    const filename = src.split("/").pop()?.split(".")[0] ?? "";
+    return screenSizes[filename] ?? [1600, 900];
+}

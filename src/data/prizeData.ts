@@ -2,6 +2,16 @@ import { PrizeDataType } from "@/types/type";
 
 export const prizeData: PrizeDataType = [
   {
+    title: "삼성 청년 SW·AI 아카데미 자율 프로젝트",
+    detail: "AI Agent 협업 플랫폼 DevLink",
+    award: "우수상",
+  },
+  {
+    title: "이스트캠프",
+    detail: "프론트엔드 1차 프로젝트",
+    award: "대상",
+  },
+  {
     title: "2022 한국관광공사 관광데이터 활용 공모전",
     detail: "관광지 정보 및 혼잡도 제공 모바일 웹 (여행다모아)",
     award: "장려상",

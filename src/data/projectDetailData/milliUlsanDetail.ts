@@ -2,11 +2,16 @@ import { DetailDataType } from "@/types/type";
 
 export const milliUlsanDetail: DetailDataType = {
     title: "MilliUlsan",
-    develop: "(1인 개발, 반응형)",
+    develop: "개인 프로젝트 · 1인 개발",
     description: "필요한 지역 정보를 골라 구성하는 울산 생활 정보 대시보드",
     skills: ["react", "ts", "styledComponents", "express", "recoil", "aws", "tanstack"],
     motivation:
-        "날씨·미세먼지·병원·축제 등 흩어진 울산 생활 정보를 한곳에서 확인하고, 사용자가 필요한 모듈만 골라 구성할 수 있는 대시보드입니다. 모듈이 늘어날 때의 렌더링 부하와 반복적인 UI 구현을 줄이는 구조에 집중했습니다.",
+        "울산의 날씨·미세먼지·병원·축제 정보를 한곳에서 확인하는 대시보드입니다. 필요한 정보가 사용자마다 다르다는 점을 고려해 홈 화면에 표시할 모듈을 직접 고르도록 구성했습니다.",
+    roles: [
+        "생활 정보 대시보드 기획과 프론트엔드 개발",
+        "공통 UI와 기능 모듈 구조 설계",
+        "Express BFF 서버의 외부 API 연동과 날씨 데이터 캐싱 구현",
+    ],
     overview: [
         "날씨·대기·병원·지역축제 정보 조회",
         "원하는 모듈을 골라 구성하는 반응형 대시보드",
@@ -51,11 +56,11 @@ export const milliUlsanDetail: DetailDataType = {
     // ],
     learned: [
         {
-            title: "공통 UI를 재사용하는 모듈 구조로 기능 확장",
+            title: "공통 카드와 기능 컴포넌트로 모듈 구성",
             content: [
-                "Atomic Design을 참고해 공통 UI와 기능 컴포넌트를 분리하고, 이를 조합하는 **모듈식 구조**를 설계했습니다.",
-                "새 모듈을 추가할 때 **카드·그리드·스타일을 재사용**할 수 있게 해 반복 구현을 줄이고 기능 개발에 집중하도록 구성했습니다.",
-                "사용자가 필요한 모듈만 배치할 수 있도록 CSS Grid 기반 반응형 화면을 제공했습니다.",
+                "Atomic Design을 참고해 **공통 UI와 모듈별 기능 컴포넌트 분리**",
+                "새 모듈에서 **카드·그리드·스타일을 재사용**하도록 조합 구조 설계",
+                "필요한 모듈을 선택해 배치할 수 있는 **CSS Grid 기반 반응형 화면 구현**",
             ],
             link: [
                 {
@@ -67,9 +72,9 @@ export const milliUlsanDetail: DetailDataType = {
         {
             title: "렌더링 최적화 이후의 시계 초기화 누락 해결",
             content: [
-                "IntersectionObserver 기반 useInView로 **화면 밖 모듈의 내부 콘텐츠 생성을 제한**했습니다. 이후 시계 모듈에 처음 진입하거나 재진입할 때 바늘이 12시 방향에서 시작하는 문제를 발견했습니다.",
-                "초기화 실행 시점에는 내부 DOM이 없고, 화면 진입 후 DOM이 생성돼도 초기화가 다시 실행되지 않는 것이 원인이었습니다.",
-                "시계 DOM과 초기화 로직을 하위 컴포넌트로 분리하고 **마운트 시 useLayoutEffect와 ref로 현재 시각을 적용**했습니다. 기존 렌더링 최적화를 유지하면서 초기화 누락을 해결했습니다.",
+                "useInView로 화면 밖 모듈의 내부 콘텐츠 생성을 제한한 뒤, **시계 진입·재진입 시 바늘이 12시에서 시작하는 문제 발견**",
+                "초기화 시점에는 DOM이 없고, 화면 진입으로 DOM이 생성돼도 초기화가 재실행되지 않는 것이 원인이었습니다.",
+                "시계 DOM과 초기화 로직을 하위 컴포넌트로 분리하고 **마운트 시 useLayoutEffect와 ref로 현재 시각 적용**",
             ],
             link: [
                 {
@@ -79,11 +84,11 @@ export const milliUlsanDetail: DetailDataType = {
             ],
         },
         {
-            title: "3시간 주기 BFF 캐싱으로 외부 API 호출 분리",
+            title: "날씨 갱신 주기에 맞춘 BFF 파일 캐싱",
             content: [
-                "갱신 주기가 정해진 날씨예보를 사용자 요청마다 외부 API에서 가져오는 비효율을 줄이기 위해 **BFF 서버에 파일 캐싱**을 적용했습니다.",
-                "**cron으로 3시간마다 수집·가공한 데이터를 JSON으로 저장**하고 프론트엔드 요청에는 저장된 결과를 제공했습니다.",
-                "외부 API 호출을 사용자 요청 수와 분리하고, 외부 응답을 기다리지 않고 데이터를 제공하는 구조를 마련했습니다.",
+                "갱신 주기가 정해진 날씨예보를 매 사용자 요청마다 가져오지 않도록 **Express BFF 서버에 파일 캐싱 적용**",
+                "cron으로 **3시간마다 외부 데이터를 수집·가공해 JSON 저장**",
+                "프론트엔드 요청에는 저장된 결과를 반환해 **외부 API 호출을 사용자 요청 수와 분리**",
             ],
             link: [
                 { title: "대기오염 데이터 가공하기", url: "https://cstelladev.tistory.com/57" },
@@ -94,24 +99,28 @@ export const milliUlsanDetail: DetailDataType = {
             ],
         },
     ],
+    results: [
+        "화면 밖 콘텐츠의 렌더링 제한을 유지하면서 **시계의 현재 시각 초기화 누락 해결**",
+        "날씨 조회 시 매번 외부 API 응답을 기다리지 않고 **서버에 저장된 데이터 제공**",
+    ],
     images: [
         {
-            title: "milliUlsan - 메인 페이지",
+            title: "MilliUlsan - 메인 페이지",
             content:
                 "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/milliulsan/milliulsan_1.webp",
         },
         {
-            title: "milliUlsan - 메인 페이지 (다크모드)",
+            title: "MilliUlsan - 메인 페이지 (다크 모드)",
             content:
                 "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/milliulsan/milliulsan_2.webp",
         },
         {
-            title: "milliUlsan - 병원시설 페이지",
+            title: "MilliUlsan - 병원 시설 조회",
             content:
                 "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/milliulsan/milliulsan_3.webp",
         },
         {
-            title: "milliUlsan - 메인 페이지 및 컴포넌트 커스텀 화면 (모바일)",
+            title: "MilliUlsan - 홈 모듈 선택 화면 (모바일)",
             content:
                 "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/milliulsan/milliulsan_4.webp",
         },

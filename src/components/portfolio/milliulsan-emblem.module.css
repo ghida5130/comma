@@ -1,0 +1,538 @@
+/* 36em × 30em 기준으로 그리고, 자리 너비에 맞춰 글자 크기로 전체를 줄이고 늘린다 */
+.wrap {
+    /* 디자인 도구처럼 선택은 파란색 하나, 컴포넌트 아이콘은 보라색 하나만 쓴다 */
+    --select: #0d99ff;
+    --component: #9747ff;
+    --cycle: 12s;
+    width: 100%;
+    container-type: inline-size;
+    letter-spacing: 0;
+    font-weight: 500;
+    color: #333;
+}
+
+.stage {
+    position: relative;
+    width: 36em;
+    height: 30em;
+    font-size: calc(100cqw / 36);
+    text-align: left;
+}
+
+.stage ol,
+.stage ul,
+.stage p {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ── 위쪽: 단계별 컴포넌트 수 */
+/* Atomic Design 단계: 가장 눈에 띄어야 하는 부분이라 굵은 단계 표시줄로 그리고, 현재 단계를 색으로 채운다 */
+.levels {
+    position: absolute;
+    inset: 0 0 auto 0;
+    display: flex;
+    height: 3.7em;
+    overflow: hidden;
+    border: 0.12em solid var(--select);
+    border-radius: 0.55em;
+    background: #fff;
+}
+
+.levels li {
+    --on: inset 0 0 0 99em var(--select);
+    --off: inset 0 0 0 99em transparent;
+    --on-color: #fff;
+    --off-color: #1e5f99;
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1em;
+    color: var(--off-color);
+    font-size: 1.12em;
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.levels li i {
+    display: none;
+}
+
+.levels li b {
+    font-size: 0.84em;
+    font-weight: 600;
+    opacity: 0.7;
+}
+
+.levels li b::after {
+    content: "개";
+}
+
+.levels li + li::before {
+    content: "";
+    position: absolute;
+    left: -0.28em;
+    top: 50%;
+    z-index: 1;
+    width: 0.5em;
+    height: 0.5em;
+    border-top: 0.12em solid var(--select);
+    border-right: 0.12em solid var(--select);
+    background: #fff;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+/* ── 왼쪽: 레이어 목록 */
+.panel {
+    position: absolute;
+    left: 0;
+    top: 4.6em;
+    width: 12.2em;
+    height: 25.4em;
+    overflow: hidden;
+    border: 1px solid #e6e6e6;
+    border-radius: 0.3em;
+    background: #fff;
+}
+
+.panel p {
+    padding: 0.75em 0.9em 0.6em;
+    border-bottom: 1px solid #e6e6e6;
+    color: #333;
+    font-size: 0.92em;
+    font-weight: 600;
+}
+
+.panel ul {
+    padding-top: 0.45em;
+}
+
+.panel li {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    --on: inset 0 0 0 99em #e5f4ff;
+    --off: inset 0 0 0 99em transparent;
+    --on-color: #333;
+    --off-color: #333;
+    height: 2.12em;
+    font-size: 1em;
+    white-space: nowrap;
+}
+
+.panel li i {
+    flex: none;
+    width: 0.56em;
+    height: 0.56em;
+    border: 1.5px solid var(--component);
+    border-radius: 0.1em;
+    rotate: 45deg;
+}
+
+/* ── 왼쪽 패널의 다른 표현(비교용). 켜지는 방식은 레이어 목록과 같은 단계 애니메이션을 쓴다 */
+.tree [data-step],
+.code [data-step] {
+    --on-color: var(--select);
+    --off-color: #333;
+}
+
+/* 폴더 구조 */
+.tree > ul {
+    padding: 0.5em 0.55em 0;
+}
+
+.tree li {
+    display: block;
+    height: auto;
+    font-size: 1em;
+}
+
+.tree b,
+.tree li li {
+    --on: inset 0 0 0 99em #e5f4ff;
+    --off: inset 0 0 0 99em transparent;
+    display: block;
+    height: 1.62em;
+    border-radius: 0.2em;
+    font-size: 0.94em;
+    line-height: 1.62em;
+}
+
+.tree b {
+    padding-left: 0.4em;
+    font-weight: 700;
+}
+
+.tree b::before {
+    content: "▾ ";
+    color: #999;
+}
+
+.tree li li {
+    padding-left: 1.9em;
+    color: #666;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 0.86em;
+}
+
+.tree li li[data-step] {
+    --off-color: #666;
+    font-weight: 600;
+}
+
+/* JSX 코드 */
+.code ul {
+    padding: 0.5em 0;
+}
+
+.code li {
+    display: block;
+    height: 1.62em;
+    padding-left: 0.7em;
+    color: #555;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 0.8em;
+    line-height: 1.62em;
+    white-space: pre;
+}
+
+.code li[data-step] {
+    --off-color: #555;
+    font-weight: 700;
+}
+
+/* ── 오른쪽: 화면 프레임 */
+.canvas {
+    position: absolute;
+    left: 13.2em;
+    top: 4.6em;
+    width: 22.8em;
+    height: 25.4em;
+    border: 1px solid #e6e6e6;
+    border-radius: 0.3em;
+    background: #f0f0f0;
+}
+
+.frameName {
+    position: absolute;
+    left: 1.35em;
+    top: 0.6em;
+    color: #8a8a8a;
+    font-size: 1em;
+    font-weight: 500;
+}
+
+.frame {
+    position: absolute;
+    left: 1.2em;
+    top: 2.3em;
+    display: grid;
+    grid-template-columns: repeat(3, 5.5em);
+    grid-template-rows: repeat(3, 5.5em);
+    gap: 0.9em;
+    width: 20.3em;
+    height: 20.3em;
+    padding: 1em;
+    border-radius: 0.2em;
+    background: linear-gradient(140deg, #b9def0 0%, #cfe0f8 52%, #efdcec 100%);
+}
+
+.glass {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 1em;
+    background: rgba(255, 255, 255, 0.4);
+    box-shadow: 0.3em 0.3em 0.5em rgba(40, 70, 100, 0.1);
+}
+
+.glass em {
+    color: #4b5d6c;
+    font-size: 0.9em;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.glass strong {
+    font-size: 1.25em;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.weatherBox {
+    grid-column: span 2;
+    grid-row: span 2;
+    display: grid;
+    /* 내용이 커도 칸이 늘어나지 않아야 선택 테두리와 크기가 맞는다 */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 0.7em;
+    padding: 0.7em;
+    border-radius: 1.2em;
+    background: linear-gradient(160deg, #6fb7e6, #a9d6f1);
+    box-shadow: 0.3em 0.3em 0.5em rgba(40, 70, 100, 0.14);
+}
+
+.weather {
+    justify-content: center;
+    gap: 0.18em;
+}
+
+.weather strong {
+    font-size: 1em;
+}
+
+.sun {
+    flex: none;
+    width: 1.8em;
+    height: 1.8em;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 36%, #ffe58a, #ffb53c);
+    box-shadow: 0 0 0.6em rgba(255, 190, 70, 0.7);
+}
+
+.compass {
+    position: relative;
+    flex: none;
+    width: 2.2em;
+    height: 2.2em;
+    border: 0.16em solid rgba(60, 90, 120, 0.42);
+    border-radius: 50%;
+}
+
+.compass::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.2em;
+    height: 1em;
+    border-radius: 99em;
+    background: #2f6f9f;
+    transform-origin: 50% 0;
+    transform: translateX(-50%) rotate(135deg);
+}
+
+.dust {
+    grid-column: span 2;
+    gap: 0.6em;
+}
+
+.dustLine {
+    display: flex;
+    justify-content: space-between;
+    width: 74%;
+    padding: 0 0.2em;
+    border-radius: 99em;
+    background: linear-gradient(90deg, rgba(60, 90, 120, 0.3), rgba(60, 90, 120, 0.3)) center / 100% 0.14em no-repeat;
+}
+
+.dustLine i {
+    width: 0.85em;
+    height: 0.85em;
+    border-radius: 50%;
+    background: #6bd29b;
+}
+
+.dustLine i:nth-child(3) { background: #f6c657; }
+.dustLine i:nth-child(4) { background: #9fb1c0; }
+
+.link {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    align-items: stretch;
+    gap: 0.55em;
+    padding: 0.7em;
+}
+
+.link i {
+    border-radius: 0.45em;
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: 0.14em 0.14em 0.3em rgba(40, 70, 100, 0.22), -0.14em -0.14em 0.3em rgba(255, 255, 255, 0.8);
+}
+
+.clock span {
+    position: relative;
+    width: 3.2em;
+    height: 3.2em;
+    border: 0.16em solid rgba(60, 90, 120, 0.5);
+    border-radius: 50%;
+}
+
+.clock span::before,
+.clock span::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 0.16em;
+    border-radius: 99em;
+    background: #2c4a63;
+    transform-origin: 50% 100%;
+}
+
+.clock span::before { height: 0.85em; transform: translateX(-50%) rotate(-50deg); }
+.clock span::after { height: 1.2em; transform: translateX(-50%) rotate(70deg); }
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    align-items: stretch;
+    gap: 0.32em;
+    padding: 0.85em 0.75em;
+}
+
+.calendar i {
+    border-radius: 0.18em;
+    background: rgba(60, 90, 120, 0.2);
+}
+
+.calendar i:nth-child(8) { background: #2f7de1; }
+
+.forecast {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 0.45em;
+    padding-bottom: 1.1em;
+}
+
+.forecast i {
+    width: 0.55em;
+    border-radius: 99em;
+    background: rgba(47, 111, 159, 0.6);
+}
+
+.forecast i:nth-child(1) { height: 1.4em; }
+.forecast i:nth-child(2) { height: 2.3em; }
+.forecast i:nth-child(3) { height: 1.8em; }
+.forecast i:nth-child(4) { height: 2.8em; }
+
+/* ── 선택 테두리: Image → WeatherGlass → WeatherBox → MainPage 순으로 넓어진다 */
+.pick {
+    position: absolute;
+    left: 1.7em;
+    top: 1.7em;
+    width: 4.9em;
+    height: 4.9em;
+    border: 0.12em solid var(--select);
+    pointer-events: none;
+    animation: pick var(--cycle) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.handles,
+.handles::before,
+.handles::after {
+    position: absolute;
+    inset: -0.3em;
+}
+
+.handles {
+    background:
+        linear-gradient(#fff, #fff) 0 0 / 0.48em 0.48em no-repeat,
+        linear-gradient(#fff, #fff) 100% 0 / 0.48em 0.48em no-repeat,
+        linear-gradient(#fff, #fff) 0 100% / 0.48em 0.48em no-repeat,
+        linear-gradient(#fff, #fff) 100% 100% / 0.48em 0.48em no-repeat;
+    filter: drop-shadow(0 0 0.06em var(--select)) drop-shadow(0 0 0.06em var(--select));
+}
+
+.tag {
+    --on-color: #fff;
+    --off-color: #fff;
+    position: absolute;
+    left: -0.12em;
+    top: calc(100% + 0.45em);
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.22em 0.5em;
+    border-radius: 0.16em;
+    background: var(--select);
+    color: #fff;
+    font-size: 1.08em;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+}
+
+.tag b {
+    font-weight: 500;
+    opacity: 0.72;
+}
+
+.tag[data-step="2"] { opacity: 1; }
+
+.tag[data-step="1"], .levels [data-step="1"], .panel [data-step="1"] { animation: step1 var(--cycle) linear infinite; }
+.tag[data-step="2"], .levels [data-step="2"], .panel [data-step="2"] { animation: step2 var(--cycle) linear infinite; }
+.tag[data-step="3"], .levels [data-step="3"], .panel [data-step="3"] { animation: step3 var(--cycle) linear infinite; }
+.tag[data-step="4"], .levels [data-step="4"], .panel [data-step="4"] { animation: step4 var(--cycle) linear infinite; }
+
+/* 단계가 켜질 때 목록 줄과 위쪽 단계 표시에 색을 깐다(안쪽 그림자라 배치에 영향이 없다) */
+.levels [data-step="2"], .panel [data-step="2"] {
+    box-shadow: var(--on); color: var(--on-color);
+}
+
+@keyframes pick {
+    0%, 19% { left: 3.1em; top: 1.88em; width: 2.1em; height: 2.1em; }
+    25%, 44% { left: 1.7em; top: 1.7em; width: 4.9em; height: 4.9em; }
+    50%, 69% { left: 1em; top: 1em; width: 11.9em; height: 11.9em; }
+    75%, 94% { left: 0; top: 0; width: 20.3em; height: 20.3em; }
+    100% { left: 3.1em; top: 1.88em; width: 2.1em; height: 2.1em; }
+}
+
+@keyframes step1 {
+    0%, 19% { opacity: 1; box-shadow: var(--on); color: var(--on-color); }
+    23%, 97% { opacity: 0; box-shadow: var(--off); color: var(--off-color); }
+    100% { opacity: 1; box-shadow: var(--on); color: var(--on-color); }
+}
+
+@keyframes step2 {
+    0%, 22% { opacity: 0; box-shadow: var(--off); color: var(--off-color); }
+    25%, 44% { opacity: 1; box-shadow: var(--on); color: var(--on-color); }
+    48%, 100% { opacity: 0; box-shadow: var(--off); color: var(--off-color); }
+}
+
+@keyframes step3 {
+    0%, 47% { opacity: 0; box-shadow: var(--off); color: var(--off-color); }
+    50%, 69% { opacity: 1; box-shadow: var(--on); color: var(--on-color); }
+    73%, 100% { opacity: 0; box-shadow: var(--off); color: var(--off-color); }
+}
+
+@keyframes step4 {
+    0%, 72% { opacity: 0; box-shadow: var(--off); color: var(--off-color); }
+    75%, 94% { opacity: 1; box-shadow: var(--on); color: var(--on-color); }
+    98%, 100% { opacity: 0; box-shadow: var(--off); color: var(--off-color); }
+}
+
+/* 목록 줄과 단계 표시는 글자를 항상 보여야 하므로 투명도 변화는 꼬리표에만 쓴다 */
+.levels [data-step],
+.panel [data-step] {
+    opacity: 1 !important;
+}
+
+.tag {
+    box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pick,
+    .tag[data-step],
+    .levels [data-step],
+    .panel [data-step] {
+        animation: none;
+    }
+}

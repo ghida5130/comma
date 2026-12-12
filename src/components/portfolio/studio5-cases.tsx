@@ -6,6 +6,13 @@ import { studioCareer, studioProjects, type CareerKind, type StudioProject } fro
 import { prizeData } from "@/data/prizeData";
 import skillIconData from "@/data/skillIconData";
 import { CaseVisualFigure, rich } from "./case-visuals";
+import type { ComponentType } from "react";
+import CaseEmblem from "./case-emblem";
+import { hasEmblem } from "./case-emblem-kinds";
+import MilliulsanEmblem from "./milliulsan-emblem";
+import OnmaumEmblem from "./onmaum-emblem";
+import BbangbeomdaeEmblem from "./bbangbeomdae-emblem";
+import GordiEmblem from "./gordi-emblem";
 import { studioScreenSize } from "./studio-media";
 import ProjectScreenshotGallery from "./project-screenshot-gallery";
 import { StudioSectionTitle } from "./studio-section-title";
@@ -22,6 +29,14 @@ const caseDesigns: Record<MainProjectId, { layout: CaseLayout; wash: string; sur
     bbangbeomdae: { layout: "split", wash: "#f7efe2", surface: "#efdfc7", accent: "#8a5a24", soft: "#f7efe2" },
     gordi: { layout: "reverse", wash: "#f1ecf9", surface: "#e6d6f7", accent: "#5b4a9e", soft: "#f1ecf9", focus: 2 },
     elephantB2B: { layout: "split", wash: "#dee9ff", surface: "#183e82", accent: "#324f86", soft: "#e8eefb", darkStage: true },
+};
+
+// 3D가 아닌, HTML로 그린 프로젝트 상징 요소
+const flatEmblems: Partial<Record<string, ComponentType>> = {
+    onmaum: OnmaumEmblem,
+    milliulsan: MilliulsanEmblem,
+    bbangbeomdae: BbangbeomdaeEmblem,
+    gordi: GordiEmblem,
 };
 
 const mainProjects = mainProjectIds.flatMap((id) => studioProjects.filter((project) => project.id === id));
@@ -111,6 +126,7 @@ function ProjectCase({ project }: { project: StudioProject }) {
     const { layout, wash, surface, accent, soft, focus, darkStage } = caseDesigns[id];
     const { highlights, duties, stories, architecture } = caseDetails[id];
 
+    const FlatEmblem = flatEmblems[id];
     return (
         <article
             id={`case-${id}`}
@@ -124,6 +140,8 @@ function ProjectCase({ project }: { project: StudioProject }) {
         >
             <header className={styles.caseHeader}>
                 <FadeInSection>
+                    <div className={styles.headerGrid}>
+                    <div className={styles.headerText}>
                     <div className={styles.titleRow}>
                         <h3 id={`case-title-${id}`}>{title}</h3>
                         {githubLinks.length > 0 && (
@@ -136,6 +154,12 @@ function ProjectCase({ project }: { project: StudioProject }) {
                     </div>
                     <p className={styles.description}>{description}</p>
                     <ProjectMeta project={project} />
+                    </div>
+                    {/* 프로젝트를 상징하는 3D 요소가 들어갈 자리 (배경 없음) */}
+                    <div className={styles.emblem} data-case-emblem={id} data-filled={hasEmblem(id) || id in flatEmblems || undefined} aria-hidden={id === "bbangbeomdae" || id === "gordi" ? undefined : true}>
+                        {hasEmblem(id) ? <CaseEmblem kind={id} /> : FlatEmblem ? <FlatEmblem /> : <span>3D</span>}
+                    </div>
+                    </div>
                 </FadeInSection>
             </header>
             <FadeInSection>

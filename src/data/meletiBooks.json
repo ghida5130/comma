@@ -1,0 +1,185 @@
+{
+  "unit": "mm",
+  "textures": {
+    "paper": "textures/bookPageTexture.webp"
+  },
+  "shelvedBooks": [
+    {
+      "id": "176787",
+      "isbn13": "9788937460449",
+      "title": "데미안",
+      "pages": 239,
+      "size": {
+        "width": 132,
+        "height": 225,
+        "thickness": 10.88
+      },
+      "images": {
+        "cover": "images/176787-cover.jpg",
+        "spine": "images/176787-spine.jpg",
+        "backCover": "images/176787-back.jpg"
+      }
+    },
+    {
+      "id": "372300",
+      "isbn13": "9788937460777",
+      "title": "1984",
+      "pages": 444,
+      "size": {
+        "width": 132,
+        "height": 225,
+        "thickness": 20.62
+      },
+      "images": {
+        "cover": "images/372300-cover.jpg",
+        "spine": "images/372300-spine.jpg",
+        "backCover": "images/372300-back.jpg"
+      }
+    },
+    {
+      "id": "17352",
+      "isbn13": "9788937460050",
+      "title": "동물농장",
+      "pages": 184,
+      "size": {
+        "width": 132,
+        "height": 225,
+        "thickness": 9.75
+      },
+      "images": {
+        "cover": "images/17352-cover.jpg",
+        "spine": "images/17352-spine.jpg",
+        "backCover": "images/17352-back.jpg"
+      }
+    },
+    {
+      "id": "44499829",
+      "isbn13": "9788937434488",
+      "title": "노르웨이의 숲",
+      "pages": 572,
+      "size": {
+        "width": 127,
+        "height": 188,
+        "thickness": 34.47
+      },
+      "images": {
+        "cover": "images/44499829-cover.jpg",
+        "spine": "images/44499829-spine.jpg",
+        "backCover": "images/44499829-back.jpg"
+      }
+    },
+    {
+      "id": "122090075",
+      "isbn13": "9788954699075",
+      "title": "도시와 그 불확실한 벽",
+      "pages": 768,
+      "size": {
+        "width": 128,
+        "height": 188,
+        "thickness": 41.36
+      },
+      "images": {
+        "cover": "images/122090075-cover.jpg",
+        "spine": "images/122090075-spine.jpg",
+        "backCover": "images/122090075-back.jpg"
+      }
+    },
+    {
+      "id": "25666436",
+      "isbn13": "9788972757719",
+      "title": "직업으로서의 소설가",
+      "pages": 336,
+      "size": {
+        "width": 136,
+        "height": 194,
+        "thickness": 22.47
+      },
+      "images": {
+        "cover": "images/25666436-cover.jpg",
+        "spine": "images/25666436-spine.jpg",
+        "backCover": "images/25666436-back.jpg"
+      }
+    },
+    {
+      "id": "3239082",
+      "isbn13": "9788970128337",
+      "title": "달리기를 말할 때 내가 하고 싶은 이야기",
+      "pages": 280,
+      "size": {
+        "width": 142,
+        "height": 200,
+        "thickness": 20.67
+      },
+      "images": {
+        "cover": "images/3239082-cover.jpg",
+        "spine": "images/3239082-spine.jpg",
+        "backCover": "images/3239082-back.jpg"
+      }
+    },
+    {
+      "id": "144248311",
+      "isbn13": "9791141602024",
+      "title": "2025 제16회 젊은작가상 수상작품집",
+      "pages": 372,
+      "size": {
+        "width": 130,
+        "height": 205,
+        "thickness": 17.94
+      },
+      "images": {
+        "cover": "images/144248311-cover.jpg",
+        "spine": "images/144248311-spine.jpg",
+        "backCover": "images/144248311-back.jpg"
+      }
+    },
+    {
+      "id": "185198822",
+      "isbn13": "9791141603250",
+      "title": "2026 제17회 젊은작가상 수상작품집",
+      "pages": 368,
+      "size": {
+        "width": 130,
+        "height": 205,
+        "thickness": 17.94
+      },
+      "images": {
+        "cover": "images/185198822-cover.jpg",
+        "spine": "images/185198822-spine.jpg",
+        "backCover": "images/185198822-back.jpg"
+      }
+    },
+    {
+      "id": "8759796",
+      "isbn13": "9788998441012",
+      "title": "모순",
+      "pages": 308,
+      "size": {
+        "width": 128,
+        "height": 188,
+        "thickness": 16.14
+      },
+      "images": {
+        "cover": "images/8759796-cover.jpg",
+        "spine": "images/8759796-spine.jpg",
+        "backCover": "images/8759796-back.jpg"
+      }
+    }
+  ],
+  "newBook": {
+    "id": "197068949",
+    "isbn13": "9791141691370",
+    "title": "가호",
+    "pages": 376,
+    "size": {
+      "width": 128,
+      "height": 188,
+      "thickness": 23.97
+    },
+    "images": {
+      "cover": "images/197068949-cover.jpg",
+      "spine": "images/197068949-spine.jpg",
+      "backCover": "images/197068949-back.jpg"
+    },
+    "insertIndex": 4
+  }
+}

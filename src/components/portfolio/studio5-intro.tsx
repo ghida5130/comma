@@ -12,7 +12,7 @@ const layers = [
 const highlights = [
     { value: "5.7초 → 62ms", label: "초기 작업 목록 API 완료 시간", project: "DevLink", href: "#case-devlink" },
     { value: "164분 → 111분", label: "전력 데이터 분산 변환 시간", project: "On:마음", href: "#case-onmaum" },
-    { value: "159ms → 74ms", label: "3D 뷰어 Scripting 처리 시간", project: "Meleti", href: "#case-meleti" },
+    { value: "723ms → 27ms", label: "3D 책장 진입 시 가장 긴 프레임", project: "Meleti", href: "#case-meleti" },
 ] as const;
 
 export default function Studio5Intro() {

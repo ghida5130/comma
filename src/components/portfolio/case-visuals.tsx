@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { CaseVisual, FlowLane } from "@/data/caseDetails";
 import styles from "./case-visuals.module.css";
+import { MeletiFramesVisual, MeletiOcclusionVisual } from "./meleti-visuals";
 
 /** "**강조**" 표기를 굵은 글씨로 바꿉니다. */
 export function rich(text: string): ReactNode {
@@ -96,6 +97,8 @@ function VisualBody({ visual }: { visual: CaseVisual }) {
                     ))}
                 </ul>
             );
+        case "figure":
+            return visual.name === "meletiFrames" ? <MeletiFramesVisual /> : <MeletiOcclusionVisual />;
         case "cards":
             return (
                 <ul className={styles.cards} role="list">

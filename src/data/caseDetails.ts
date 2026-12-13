@@ -16,10 +16,14 @@ export type CaseVisual =
     | { type: "bars"; title: string; unit: string; items: readonly { label: string; value: number; highlight?: boolean }[]; caption?: string }
     | { type: "pairs"; title: string; unit: string; items: readonly { label: string; before: number; after: number; delta: string }[]; caption?: string }
     | { type: "share"; title: string; rows: readonly { label: string; parts: readonly { name: string; value: number }[] }[]; caption?: string }
-    | { type: "cards"; title: string; items: readonly { tag?: string; title: string; note: string }[]; caption?: string };
+    | { type: "cards"; title: string; items: readonly { tag?: string; title: string; note: string }[]; caption?: string }
+    /** 프로젝트 전용 그림 (case-visuals.tsx에서 name으로 고름) */
+    | { type: "figure"; title: string; name: "meletiFrames" | "meletiOcclusion"; caption?: string };
 
 export interface CaseStory {
     title: string;
+    /** 값이 있으면 제목 오른쪽과 첫 그림 오른쪽에 3D 요소 자리를 확보 (값은 자리 이름) */
+    slot?: string;
     problem: readonly Rich[];
     solution: readonly Rich[];
     visuals: readonly CaseVisual[];
@@ -427,48 +431,39 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
     },
     meleti: {
         highlights: [
-            { value: "159ms → 74ms", label: "Scripting 처리 시간", note: "약 53.5% 감소" },
-            { value: "36ms → 14ms", label: "Painting 처리 시간", note: "약 61.1% 감소" },
-            { value: "26ms → 11ms", label: "Rendering 처리 시간", note: "약 57.7% 감소" },
+            { value: "723ms → 27ms", label: "책장 진입 시 가장 긴 프레임", note: "60권 책장 기준" },
+            { value: "240장 → 131장", label: "책장 진입 시 이미지 업로드", note: "가려진 면은 불러오지 않음" },
+            { value: "240장 → 최대 3장", label: "한 프레임에 올리는 이미지", note: "프레임별로 나눠 업로드" },
         ],
         duties: [
-            "**3D 도서 비교 화면 구현.** 책의 판형과 두께를 3D로 둘러보고 보유한 책과 나란히 비교합니다.",
+            "**3D 도서 뷰어와 책장 구현.** 책의 판형과 두께를 3D로 둘러보고 서재의 책을 책장에 꽂아 비교합니다.",
             "**페이지별 렌더링 방식 결정.** 도서 상세는 서버에서 렌더링하고 신간·베스트셀러 화면은 한 시간 단위로 재생성합니다.",
             "**기획부터 배포까지 1인 개발.** 3D 뷰어 성능 개선 과정을 개발 블로그에 기록했습니다.",
         ],
         stories: [
             {
-                title: "가만히 있어도 계속 그려지던 3D 뷰어를 필요할 때만 렌더링",
+                title: "60권 책장에 들어갈 때 화면이 멈추던 문제를 이미지 업로드 분산으로 개선",
+                slot: "meleti-shelf",
                 problem: [
-                    "3D 뷰어 페이지에 들어가면 **CPU·GPU 사용량이 크게 늘고** 저사양 기기에서 화면이 버벅였습니다.",
-                    "Performance 탭으로 분석하니 화면이 바뀌지 않는 **유휴 상태에서도 프레임이 계속 생성**됐습니다.",
+                    "8권 책장에서는 드러나지 않았지만 **60권 책장으로 전환하면 화면이 약 0.7초 멈췄습니다.**",
+                    "프레임 단위로 계측해 보니 **이미지 240장을 한 프레임에 GPU로 올리는 작업**이 멈춤의 대부분이었습니다. 책 사이에 끼어 보이지 않는 면까지 모두 불러오고 그리고 있었습니다.",
                 ],
                 solution: [
-                    "Canvas를 demand 방식으로 바꾸고 **필요한 시점에만 프레임을 요청**했습니다.",
-                    "회전은 useRef로 참조한 **Mesh에 직접 적용**해 setState 반복 호출을 없앴습니다.",
-                    "**DPR 상한을 1.5**로 두고 그림자 맵을 512×512에서 256×256으로 줄였습니다.",
+                    "이웃한 책과 높이·폭을 비교해 **가려진 면을 판정하고 이미지 로드와 렌더링을 모두 생략**했습니다.",
+                    "남은 이미지 업로드에 **프레임당 상한**을 두고 여러 프레임에 나눴습니다.",
+                    "업로드 순서에 맞춰 책이 **한 권씩 꽂히는 연출**을 넣어 기다리는 시간이 체감되지 않게 했습니다.",
                 ],
                 visuals: [
                     {
-                        type: "pairs",
-                        title: "회전 동작의 처리 시간",
-                        unit: "ms",
-                        items: [
-                            { label: "Scripting", before: 159, after: 74, delta: "약 53.5% 감소" },
-                            { label: "Painting", before: 36, after: 14, delta: "약 61.1% 감소" },
-                            { label: "Rendering", before: 26, after: 11, delta: "약 57.7% 감소" },
-                        ],
-                        caption: "브라우저 개발자 도구 Performance 기준 · 약 6초 동안 도서를 2회 회전시키는 같은 시나리오로 측정",
+                        type: "figure",
+                        name: "meletiFrames",
+                        title: "책장에 들어갈 때의 프레임 흐름",
                     },
                     {
-                        type: "table",
-                        title: "적용 항목",
-                        head: ["적용 항목", "개선 전", "개선 후"],
-                        rows: [
-                            ["프레임 생성", "상시 생성", "필요할 때만 생성"],
-                            ["그림자 맵", "512×512", "256×256"],
-                            ["DPR 상한", "—", "1.5"],
-                        ],
+                        type: "figure",
+                        name: "meletiOcclusion",
+                        title: "이웃한 책과 크기를 비교해 가려진 면 판정",
+                        caption: "60권 책장 진입 시 · PC 개발 모드에서 측정",
                     },
                 ],
             },
@@ -495,7 +490,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
                 ],
             },
         ],
-        lesson: "문제를 추측으로 해결하지 않고 실제 동작을 분석해 측정 결과로 개선하는 과정이 필요했습니다.",
+        lesson: "추측보다 측정이 먼저였고, 작업의 총량을 줄이는 것과 한 프레임에 몰린 작업을 나누는 것은 서로 다른 문제였습니다.",
     },
     bbangbeomdae: {
         highlights: [

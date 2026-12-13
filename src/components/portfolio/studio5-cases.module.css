@@ -826,3 +826,77 @@
     .workflow ol { grid-template-columns: minmax(0, 1fr); }
 }
 
+
+/* 3D 요소 자리가 있는 문제 해결 구성
+   자리는 제목 오른쪽 빈 곳부터 첫 그림 오른쪽까지. 프로젝트 머리의 3D 요소보다 조금 좁고 조금 김 */
+.storySlotGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr) clamp(210px, 23vw, 310px);
+    grid-template-areas:
+        "head head slot"
+        "text first slot"
+        "text rest rest";
+    align-items: start;
+    gap: clamp(14px, 1.8vw, 22px) clamp(18px, 2.4vw, 32px);
+}
+
+.storySlotGrid > .storyHeader {
+    grid-area: head;
+    margin-bottom: 0;
+}
+
+.storySlotGrid > .storyText { grid-area: text; }
+
+.storyFirst {
+    grid-area: first;
+    min-width: 0;
+}
+
+.storyRest {
+    display: grid;
+    grid-area: rest;
+    gap: 14px;
+    min-width: 0;
+}
+
+.storySlot {
+    display: grid;
+    grid-area: slot;
+    place-items: center;
+    align-self: stretch;
+    min-height: clamp(260px, 27vw, 360px);
+    border: 1.5px dashed color-mix(in srgb, var(--case-accent) 38%, transparent);
+    border-radius: 18px;
+    color: color-mix(in srgb, var(--case-accent) 55%, transparent);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+@container (max-width: 980px) {
+    .storySlotGrid {
+        grid-template-columns: minmax(0, 1fr) clamp(210px, 30cqw, 310px);
+        grid-template-areas:
+            "head slot"
+            "text slot"
+            "first first"
+            "rest rest";
+    }
+}
+
+@container (max-width: 620px) {
+    .storySlotGrid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "head" "text" "slot" "first" "rest";
+    }
+
+    .storySlot {
+        justify-self: center;
+        width: min(100%, 310px);
+    }
+}
+
+.storySlot[data-filled] {
+    position: relative;
+    border: 0;
+}

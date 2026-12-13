@@ -1,0 +1,289 @@
+{
+ "unit": "mm",
+ "shelves": [
+  [
+   {
+    "id": "195043000",
+    "title": "잊기 좋은 이름",
+    "width": 133,
+    "height": 200,
+    "thickness": 16.0
+   },
+   {
+    "id": "372300",
+    "title": "1984",
+    "width": 132,
+    "height": 225,
+    "thickness": 20.62
+   },
+   {
+    "id": "108887930",
+    "title": "작별인사",
+    "width": 128,
+    "height": 188,
+    "thickness": 22.87
+   },
+   {
+    "id": "108672470",
+    "title": "2022 제13회 젊은작가상 수상작품집",
+    "width": 130,
+    "height": 205,
+    "thickness": 16.23
+   },
+   {
+    "id": "150534670",
+    "title": "그 많던 싱아는 누가 다 먹었을까 (박완서 X 이옥토 리커버 특별판)",
+    "width": 130,
+    "height": 200,
+    "thickness": 20.5
+   },
+   {
+    "id": "118285980",
+    "title": "2023 제14회 젊은작가상 수상작품집",
+    "width": 130,
+    "height": 205,
+    "thickness": 17.43
+   },
+   {
+    "id": "7526701",
+    "title": "[예스리커버] 세상에 예쁜 것",
+    "width": 132,
+    "height": 193,
+    "thickness": 22.2
+   },
+   {
+    "id": "144248311",
+    "title": "2025 제16회 젊은작가상 수상작품집",
+    "width": 130,
+    "height": 205,
+    "thickness": 17.94
+   },
+   {
+    "id": "194344031",
+    "title": "물빛인쇄소",
+    "width": 125,
+    "height": 200,
+    "thickness": 9.83
+   },
+   {
+    "id": "200097281",
+    "title": "이반 일리치의 죽음",
+    "width": 133,
+    "height": 203,
+    "thickness": 14.89
+   },
+   {
+    "id": "9397881",
+    "title": "노르웨이의 숲",
+    "width": 132,
+    "height": 225,
+    "thickness": 21.38
+   },
+   {
+    "id": "195042981",
+    "title": "그랬다고 적었다",
+    "width": 133,
+    "height": 200,
+    "thickness": 13.0
+   },
+   {
+    "id": "29074412",
+    "title": "시지프 신화",
+    "width": 132,
+    "height": 225,
+    "thickness": 13.88
+   },
+   {
+    "id": "125542912",
+    "title": "도리언 그레이의 초상",
+    "width": 120,
+    "height": 188,
+    "thickness": 20.84
+   },
+   {
+    "id": "185198822",
+    "title": "2026 제17회 젊은작가상 수상작품집",
+    "width": 130,
+    "height": 205,
+    "thickness": 17.94
+   },
+   {
+    "id": "3640162",
+    "title": "최초의 인간",
+    "width": 128,
+    "height": 188,
+    "thickness": 24.13
+   },
+   {
+    "id": "194819703",
+    "title": "전락",
+    "width": 128,
+    "height": 200,
+    "thickness": 12.0
+   },
+   {
+    "id": "96435613",
+    "title": "모래알만 한 진실이라도",
+    "width": 128,
+    "height": 188,
+    "thickness": 19.43
+   },
+   {
+    "id": "4827613",
+    "title": "이방인",
+    "width": 133,
+    "height": 225,
+    "thickness": 12.0
+   },
+   {
+    "id": "5926713",
+    "title": "희랍어 시간",
+    "width": 145,
+    "height": 210,
+    "thickness": 10.5
+   }
+  ],
+  [
+   {
+    "id": "126190623",
+    "title": "율의 시선",
+    "width": 140,
+    "height": 210,
+    "thickness": 10.85
+   },
+   {
+    "id": "79180933",
+    "title": "달려라, 아비",
+    "width": 128,
+    "height": 188,
+    "thickness": 16.92
+   },
+   {
+    "id": "3620143",
+    "title": "서부전선 이상없다",
+    "width": 128,
+    "height": 188,
+    "thickness": 20.52
+   },
+   {
+    "id": "195235063",
+    "title": "드라큘라",
+    "width": 128,
+    "height": 188,
+    "thickness": 33.84
+   },
+   {
+    "id": "128212163",
+    "title": "음악소설집",
+    "width": 123,
+    "height": 200,
+    "thickness": 16.67
+   },
+   {
+    "id": "126646573",
+    "title": "나목",
+    "width": 135,
+    "height": 205,
+    "thickness": 24.26
+   },
+   {
+    "id": "122849283",
+    "title": "내가 아직 쓰지 않은 것",
+    "width": 130,
+    "height": 224,
+    "thickness": 11.95
+   },
+   {
+    "id": "120469483",
+    "title": "결혼·여름",
+    "width": 135,
+    "height": 195,
+    "thickness": 19.18
+   },
+   {
+    "id": "91279593",
+    "title": "엘리베이터에 낀 그 남자는 어떻게 되었나",
+    "width": 128,
+    "height": 198,
+    "thickness": 12.71
+   },
+   {
+    "id": "143750404",
+    "title": "초판본 1984",
+    "width": 128,
+    "height": 188,
+    "thickness": 20.37
+   },
+   {
+    "id": "172735124",
+    "title": "쥬디 할머니",
+    "width": 133,
+    "height": 200,
+    "thickness": 19.67
+   },
+   {
+    "id": "42798224",
+    "title": "바깥은 여름",
+    "width": 133,
+    "height": 200,
+    "thickness": 16.0
+   },
+   {
+    "id": "126795624",
+    "title": "해변의 카프카 2",
+    "width": 133,
+    "height": 192,
+    "thickness": 28.96
+   },
+   {
+    "id": "146274924",
+    "title": "그리스인 조르바",
+    "width": 128,
+    "height": 182,
+    "thickness": 21.84
+   },
+   {
+    "id": "186640434",
+    "title": "러브 온 더 락",
+    "width": 125,
+    "height": 200,
+    "thickness": 9.83
+   },
+   {
+    "id": "90497554",
+    "title": "프란츠 카프카",
+    "width": 145,
+    "height": 207,
+    "thickness": 39.85
+   },
+   {
+    "id": "196261854",
+    "title": "박완서의 낱말들",
+    "width": 115,
+    "height": 175,
+    "thickness": 19.25
+   },
+   {
+    "id": "143793084",
+    "title": "초판본 페스트",
+    "width": 128,
+    "height": 188,
+    "thickness": 16.92
+   },
+   {
+    "id": "191177484",
+    "title": "두 도시 이야기",
+    "width": 133,
+    "height": 203,
+    "thickness": 31.97
+   },
+   {
+    "id": "147560984",
+    "title": "안녕이라 그랬어",
+    "width": 133,
+    "height": 200,
+    "thickness": 18.0
+   }
+  ]
+ ]
+}

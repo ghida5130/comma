@@ -1,7 +1,7 @@
 import Image from "next/image";
 import FadeInSection from "@/components/atoms/animation/fadeInSection";
 import type { CSSProperties } from "react";
-import { caseDetails, mainProjectIds, type MainProjectId } from "@/data/caseDetails";
+import { caseDetails, mainProjectIds, type CaseDetail, type MainProjectId } from "@/data/caseDetails";
 import { studioCareer, studioProjects, type CareerKind, type StudioProject } from "@/data/portfolioStudio";
 import { prizeData } from "@/data/prizeData";
 import skillIconData from "@/data/skillIconData";
@@ -16,6 +16,8 @@ import GordiEmblem from "./gordi-emblem";
 import { studioScreenSize } from "./studio-media";
 import ProjectScreenshotGallery from "./project-screenshot-gallery";
 import { StudioSectionTitle } from "./studio-section-title";
+import { hasStorySlotScene } from "./story-slot-kinds";
+import StorySlotScene from "./story-slot-scene";
 import styles from "./studio5-cases.module.css";
 
 type CaseLayout = "split" | "reverse";
@@ -119,12 +121,12 @@ function ProjectMeta({ project }: { project: StudioProject }) {
     );
 }
 
-function ProjectCase({ project }: { project: StudioProject }) {
+function ProjectCase({ project, detail }: { project: StudioProject; detail?: CaseDetail }) {
     const { title, description } = project;
     const githubLinks = project.links.filter(({ label }) => label.includes("GitHub"));
     const id = project.id as MainProjectId;
     const { layout, wash, surface, accent, soft, focus, darkStage } = caseDesigns[id];
-    const { highlights, duties, stories, architecture } = caseDetails[id];
+    const { highlights, duties, stories, architecture } = detail ?? caseDetails[id];
 
     const FlatEmblem = flatEmblems[id];
     return (
@@ -183,33 +185,62 @@ function ProjectCase({ project }: { project: StudioProject }) {
                     <FadeInSection><ProjectMedia project={project} focus={focus} /></FadeInSection>
                 </div>
             </div>
-            {stories.map(({ title: storyTitle, problem, solution, visuals }, index) => (
-                <section key={storyTitle} className={styles.story}>
-                    <FadeInSection>
-                        <header className={styles.storyHeader}>
-                            <span>문제 해결{stories.length > 1 ? ` ${index + 1}` : ""}</span>
-                            <h4>{storyTitle}</h4>
-                        </header>
-                        <div className={styles.storyBody} data-visuals={visuals.length > 0}>
-                            <div className={styles.storyText}>
-                                <div data-kind="problem">
-                                    <h5>문제</h5>
-                                    <ul role="list">{problem.map((line) => <li key={line}>{rich(line)}</li>)}</ul>
-                                </div>
-                                <div data-kind="solution">
-                                    <h5>해결</h5>
-                                    <ul role="list">{solution.map((line) => <li key={line}>{rich(line)}</li>)}</ul>
-                                </div>
-                            </div>
-                            {visuals.length > 0 && (
-                                <div className={styles.storyVisuals}>
-                                    {visuals.map((visual) => <CaseVisualFigure key={visual.title} visual={visual} />)}
-                                </div>
-                            )}
+            {stories.map(({ title: storyTitle, problem, solution, visuals, slot }, index) => {
+                const header = (
+                    <header className={styles.storyHeader}>
+                        <span>문제 해결{stories.length > 1 ? ` ${index + 1}` : ""}</span>
+                        <h4>{storyTitle}</h4>
+                    </header>
+                );
+                const text = (
+                    <div className={styles.storyText}>
+                        <div data-kind="problem">
+                            <h5>문제</h5>
+                            <ul role="list">{problem.map((line) => <li key={line}>{rich(line)}</li>)}</ul>
                         </div>
-                    </FadeInSection>
-                </section>
-            ))}
+                        <div data-kind="solution">
+                            <h5>해결</h5>
+                            <ul role="list">{solution.map((line) => <li key={line}>{rich(line)}</li>)}</ul>
+                        </div>
+                    </div>
+                );
+                const [firstVisual, ...restVisuals] = visuals;
+
+                return (
+                    <section key={storyTitle} className={styles.story}>
+                        <FadeInSection>
+                            {slot && firstVisual ? (
+                                // 3D 요소 자리가 있는 구성: 자리는 제목 오른쪽부터 첫 그림 오른쪽까지 차지
+                                <div className={styles.storySlotGrid}>
+                                    {header}
+                                    {text}
+                                    <div className={styles.storyFirst}><CaseVisualFigure visual={firstVisual} /></div>
+                                    <div className={styles.storySlot} data-story-slot={slot} data-filled={hasStorySlotScene(slot) || undefined} aria-hidden="true">
+                                        {hasStorySlotScene(slot) ? <StorySlotScene slot={slot} /> : <span>3D</span>}
+                                    </div>
+                                    {restVisuals.length > 0 && (
+                                        <div className={styles.storyRest}>
+                                            {restVisuals.map((visual) => <CaseVisualFigure key={visual.title} visual={visual} />)}
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <>
+                                    {header}
+                                    <div className={styles.storyBody} data-visuals={visuals.length > 0}>
+                                        {text}
+                                        {visuals.length > 0 && (
+                                            <div className={styles.storyVisuals}>
+                                                {visuals.map((visual) => <CaseVisualFigure key={visual.title} visual={visual} />)}
+                                            </div>
+                                        )}
+                                    </div>
+                                </>
+                            )}
+                        </FadeInSection>
+                    </section>
+                );
+            })}
             {architecture && (
                 <details className={styles.architecture}>
                     <summary>구현한 서비스 흐름 <span aria-hidden="true">＋</span></summary>
@@ -220,11 +251,12 @@ function ProjectCase({ project }: { project: StudioProject }) {
     );
 }
 
-export default function Studio5Cases() {
+/** overrides: 비교 페이지에서 특정 프로젝트의 내용만 바꿔 볼 때 쓴다 */
+export default function Studio5Cases({ overrides }: { overrides?: Partial<Record<MainProjectId, CaseDetail>> } = {}) {
     return (
         <section id="project-cases" aria-labelledby="studio5-case-title" className={styles.cases} tabIndex={-1}>
             <h2 id="studio5-case-title" className={styles.sectionTitle}>프로젝트 상세</h2>
-            {mainProjects.map((project) => <ProjectCase project={project} key={project.id} />)}
+            {mainProjects.map((project) => <ProjectCase project={project} detail={overrides?.[project.id as MainProjectId]} key={project.id} />)}
         </section>
     );
 }

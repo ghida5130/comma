@@ -65,7 +65,7 @@ const myProjectData: MyProjectDataType = {
     introduce: [
       "수치만으로 가늠하기 어려운 책의 크기를 3D 뷰어와 소유 도서 비교로 시각화",
       "도서 상세는 서버 렌더링, 랜딩은 1시간 ISR, 3D·입력 영역은 Client Component로 분리",
-      "필요한 동안에만 프레임을 요청하도록 수정한 뒤 동일한 약 6초 회전 시나리오의 Scripting 159ms → 74ms 확인",
+      "가려진 면 생략과 프레임별 이미지 업로드 분산으로 60권 책장 진입 시 가장 긴 프레임 723ms → 27ms",
     ],
   },
   elephantB2B: {

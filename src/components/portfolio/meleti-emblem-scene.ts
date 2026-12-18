@@ -11,7 +11,8 @@ type Book = (typeof bookData.shelvedBooks)[number];
 
 const ASSET_BASE = "/portfolio-studio/meleti3d";
 const MM = 0.01;                       // 1mm = 0.01 단위
-const INNER_WIDTH = 265 * MM;
+const INNER_WIDTH = 285 * MM;          // 책 14권의 두께 합은 약 279mm
+const FRESH_ID = "91005374";           // 앞에서 들어와 꽂히는 책: 세계의 끝과 하드보일드 원더랜드 2 (왼쪽에서 5번째)
 const INNER_HEIGHT = 250 * MM;
 const DEPTH = 160 * MM;
 const BOARD = 14 * MM;
@@ -126,8 +127,10 @@ export function mountMeletiEmblem(canvas: HTMLCanvasElement, onReady: (ready: bo
     renderer.toneMapping = NoToneMapping;          // 표지 색을 그대로 표시
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFSoftShadowMap;
-    // 작은 영역에 그리므로 화면 배율이 낮아도 2배 이상으로 그려 글자와 표지를 선명하게 한다
-    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 2), 3));
+    // 작은 영역에 그리므로 화면 배율이 낮아도 1.5배 이상으로 그려 글자와 표지를 선명하게 한다
+    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 1.5), 2));
+    // 그림자는 두 번 그릴 때 한 번만 다시 계산
+    renderer.shadowMap.autoUpdate = false;
     const anisotropy = renderer.capabilities.getMaxAnisotropy();
 
     const scene = new Scene();
@@ -209,9 +212,11 @@ export function mountMeletiEmblem(canvas: HTMLCanvasElement, onReady: (ready: bo
     const hiddenSide = new MeshBasicMaterial({ color: "#efe9df" });
     const spinePlane = DEPTH / 2 - SPINE_INSET;
 
-    const { shelvedBooks, newBook } = bookData;
-    const order: (Book & { fresh?: boolean })[] = [...shelvedBooks];
-    order.splice(newBook.insertIndex, 0, { ...newBook, fresh: true });
+    // 자료의 newBook은 제자리(insertIndex)에 넣어 전체 순서를 만들고, 꽂히는 책은 FRESH_ID로 따로 고른다
+    const order: (Book & { fresh?: boolean })[] = [...bookData.shelvedBooks];
+    order.splice(bookData.newBook.insertIndex, 0, bookData.newBook);
+    const insertIndex = Math.max(0, order.findIndex(({ id }) => id === FRESH_ID));
+    const newBook = (order[insertIndex] = { ...order[insertIndex], fresh: true });
     const exposed = (book: Book, neighbor: (Book & { fresh?: boolean }) | undefined) =>
         !neighbor || neighbor.size.height < book.size.height || neighbor.size.width < book.size.width;
 
@@ -239,7 +244,7 @@ export function mountMeletiEmblem(canvas: HTMLCanvasElement, onReady: (ready: bo
             tint.visible = false;
             mesh.add(tint);
             others.push({
-                mesh, z: mesh.position.z, tint, far: Math.abs(index - newBook.insertIndex),
+                mesh, z: mesh.position.z, tint, far: Math.abs(index - insertIndex),
                 dz: ((index * 37) % 7 / 6 - 0.5) * SKEW,      // 책마다 앞뒤로 어긋난 정도
             });
         }
@@ -384,13 +389,21 @@ export function mountMeletiEmblem(canvas: HTMLCanvasElement, onReady: (ready: bo
         world.rotation.y = Math.sin(elapsed * 0.22) * 0.05;
     }
 
+    let drawCount = 0;
     function draw() {
         pose();
+        if (drawCount++ % 2 === 0) renderer.shadowMap.needsUpdate = true;
         renderer.render(scene, camera);
     }
 
-    function step() {
+    let lastDraw = 0;
+    function step(now: number) {
         frame = 0;
+        if (now - lastDraw < 30) {             // 초당 약 30번만 그림
+            schedule();
+            return;
+        }
+        lastDraw = now;
         timer.update();
         elapsed += Math.min(timer.getDelta(), 0.05);
         draw();
@@ -406,7 +419,8 @@ export function mountMeletiEmblem(canvas: HTMLCanvasElement, onReady: (ready: bo
         if (!width || !height) return;
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
-        const distance = 26.5 * Math.max(1, 1.2 / camera.aspect);
+        // 책장 너비 265mm 때의 거리 26.5를 기준으로, 넓어진 만큼 물러나 같은 여백을 유지
+        const distance = 26.5 * ((INNER_WIDTH + BOARD * 2) / 2.93) * Math.max(1, 1.2 / camera.aspect);
         camera.position.copy(target).addScaledVector(viewDirection, distance);
         camera.lookAt(target);
         camera.updateProjectionMatrix();

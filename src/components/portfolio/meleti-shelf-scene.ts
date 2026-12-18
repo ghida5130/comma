@@ -29,6 +29,9 @@ const SWAY_AMOUNT = 0.06;              // 흔들림 폭 (멈춘 자세에 대한
 const SWAY_SPEED = 1.8;                // 흔들림 빠르기
 const SWAY_FADE_IN = 1.2;              // 멈춘 뒤 흔들림 폭이 다 커지기까지의 시간 (초)
 
+// 이 간격(ms)보다 빨리는 다시 그리지 않음 (초당 약 30번)
+const FRAME_GAP = 30;
+
 // 화면에 이만큼 들어오면 연출 시작
 const START_VISIBLE_RATIO = 0.35;
 
@@ -40,6 +43,9 @@ type ShelfBook = {
     width: number;                     // 책 가로 (장면 단위)
     target: number;                    // 멈춘 자세의 남은 움직임 (0 = 제자리)
     startTime: number;                 // 출발 시각 (초)
+    nearFace: MeshBasicMaterial;       // 카메라 쪽 옆면 (표지 또는 뒷면)
+    nearCovered: boolean;              // 다 꽂히면 카메라 쪽 옆면이 이웃 책에 완전히 가려지는지
+    settled: boolean;                  // 제자리에 꽂혀 더 움직이지 않음
 };
 
 function disposeTree(root: Object3D) {
@@ -61,7 +67,7 @@ export function mountMeletiShelf(canvas: HTMLCanvasElement, onReady: (ready: boo
         return { dispose() {} };
     }
     renderer.toneMapping = NoToneMapping;          // 이미지 색을 그대로 표시
-    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 2), 3));
+    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 1.5), 2));
     const anisotropy = renderer.capabilities.getMaxAnisotropy();
 
     // ── 책장 크기: 40권이 모두 꽂혔을 때 기준으로 고정
@@ -127,7 +133,7 @@ export function mountMeletiShelf(canvas: HTMLCanvasElement, onReady: (ready: boo
             // shelves[0] = 1단(위)
             const floor = (shelves.length - 1 - shelfIndex) * (shelfHeight + board) + board;
             let x = left;
-            shelf.forEach((data: BookData) => {
+            shelf.forEach((data: BookData, index) => {
                 const thickness = data.thickness * MM;
                 const centerX = x + thickness / 2;
                 x += thickness;
@@ -138,6 +144,14 @@ export function mountMeletiShelf(canvas: HTMLCanvasElement, onReady: (ready: boo
                 // 재질 순서: 표지(+x), 뒷면(-x), 윗면, 아랫면, 책등(+z), 책등 반대쪽
                 const maps = [map(`${data.id}-cover.jpg`), map(`${data.id}-back.jpg`), paper, paper, map(`${data.id}-spine.jpg`), paper];
                 const materials = maps.map((texture) => new MeshBasicMaterial({ map: texture, transparent: true, opacity: 0, toneMapped: false }));
+                // 이 각도에서 절대 보이지 않는 면은 그리지 않음: 카메라 반대쪽 옆면, 아랫면, 책등 반대쪽
+                const nearIndex = viewDirection.x < 0 ? 1 : 0;
+                materials[1 - nearIndex].visible = false;
+                materials[3].visible = false;
+                materials[5].visible = false;
+                // 카메라 쪽 이웃 책이 더 높고 넓으면 다 꽂힌 뒤 그 옆면은 완전히 가려짐
+                const neighbor = shelf[index + (viewDirection.x < 0 ? -1 : 1)];
+                const neighborShown = neighbor !== undefined && order + (viewDirection.x < 0 ? -1 : 1) < INSERTED_COUNT;
                 const motion = new Group();
                 motion.add(new Mesh(createBookGeometry(thickness, height, width), materials));
                 motion.visible = false;
@@ -151,6 +165,9 @@ export function mountMeletiShelf(canvas: HTMLCanvasElement, onReady: (ready: boo
                     width,
                     target: order < INSERTED_COUNT ? 0 : STOPPED_TARGETS[order - INSERTED_COUNT],
                     startTime: order * INSERT_INTERVAL,
+                    nearFace: materials[nearIndex],
+                    nearCovered: neighborShown && neighbor.height >= data.height && neighbor.width >= data.width,
+                    settled: false,
                 });
                 order++;
             });
@@ -159,6 +176,7 @@ export function mountMeletiShelf(canvas: HTMLCanvasElement, onReady: (ready: boo
 
     // ── 한 권의 자세: 남은 움직임 r 하나로 정함 (0 = 제자리, 1 = 출발 위치)
     function pose(book: ShelfBook, time: number) {
+        if (book.settled) return;
         const since = time - book.startTime;
         if (since < 0) {
             book.motion.visible = false;
@@ -181,6 +199,11 @@ export function mountMeletiShelf(canvas: HTMLCanvasElement, onReady: (ready: boo
             material.opacity = opacity;
             material.transparent = opacity < 1;
         }
+        // 다 꽂힌 책은 더 계산하지 않고, 이웃에 가려진 옆면은 그리지 않음
+        if (book.target === 0 && progress >= 1) {
+            book.settled = true;
+            if (book.nearCovered) book.nearFace.visible = false;
+        }
     }
 
     const timer = new Timer();
@@ -198,8 +221,15 @@ export function mountMeletiShelf(canvas: HTMLCanvasElement, onReady: (ready: boo
         renderer.render(scene, camera);
     }
 
-    function step() {
+    let lastDraw = 0;
+
+    function step(now: number) {
         frame = 0;
+        if (now - lastDraw < FRAME_GAP) {
+            schedule();
+            return;
+        }
+        lastDraw = now;
         timer.update();
         elapsed += Math.min(timer.getDelta(), 0.05);
         draw();

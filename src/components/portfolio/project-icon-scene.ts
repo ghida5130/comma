@@ -8,7 +8,11 @@ import { createProjectIcon } from "./project-icon-models";
 import { hasProjectLogo, projectLogoUrl } from "./project-logos";
 import { addStudioReflections } from "./studio-metal";
 
-const fullTurn = Math.PI * 2;
+// 목차 아이콘의 자세 (움직일 때만 그리고, 멈추면 그리기를 멈춤)
+const IDLE_ANGLE = 0.62;      // 평소: 비스듬히 돌아선 각도 (라디안)
+const IDLE_SCALE = 0.9;       // 평소: 조금 뒤로 물러난 크기
+const FRONT_ANGLE = 0;        // 가리켰을 때: 정면
+const ACTIVE_SCALE = 1.1;     // 가리켰을 때: 앞으로 다가온 크기
 
 function createIconViewport(width: number, height: number, halfHeight: number) {
     const halfWidth = halfHeight * width / height;
@@ -71,10 +75,10 @@ export function mountProjectIcons(nav: HTMLElement) {
             model = createProjectIcon(id, palette.getPropertyValue("--project-ink"), palette.getPropertyValue("--project-tint"));
         }
         const isBadge = Boolean(texture) || id === "devlink" || id === "gordi";
-        const displayAngle = isBadge ? 0.12 : 0.42;
-        model.rotation.set(isBadge ? 0.06 : 0.27, displayAngle, isBadge ? 0 : -0.06);
+        model.rotation.set(isBadge ? 0.06 : 0.27, IDLE_ANGLE, isBadge ? 0 : -0.06);
+        model.scale.setScalar(IDLE_SCALE);
         const tile = {
-            icon, bitmap, model, texture, viewport, x, displayAngle, ready: !texture,
+            icon, bitmap, model, texture, viewport, x, ready: !texture,
             visible: typeof IntersectionObserver === "undefined", needsPaint: true,
             hovered: canHover.matches && link.matches(":hover"), focused: link.matches(":focus-visible"),
         };
@@ -130,21 +134,21 @@ export function mountProjectIcons(nav: HTMLElement) {
 
         for (const tile of icons) {
             if (!tile.visible || !tile.ready) continue;
-            const { model, viewport: { width, height, camera }, x, displayAngle } = tile;
+            const { model, viewport: { width, height, camera }, x } = tile;
             const angle = model.rotation.y;
             const scale = model.scale.x;
+            // 평소에는 비스듬히 돌아선 채 조금 작게 멈춰 있고, 가리키면 정면으로 돌며 다가옴
+            const active = tile.hovered || tile.focused;
+            const targetAngle = active ? FRONT_ANGLE : IDLE_ANGLE;
+            const targetScale = active ? ACTIVE_SCALE : IDLE_SCALE;
             if (reduced) {
-                model.rotation.y = displayAngle;
-                model.scale.setScalar(1);
-            } else if (tile.hovered || tile.focused) {
-                const turn = MathUtils.euclideanModulo(displayAngle - angle + Math.PI, fullTurn) - Math.PI;
-                model.rotation.y = Math.abs(turn) < 0.005 ? displayAngle : angle + turn * (1 - Math.exp(-9 * delta));
-                model.scale.setScalar(Math.abs(1.16 - scale) < 0.002 ? 1.16 : MathUtils.damp(scale, 1.16, 10, delta));
-                moving ||= model.rotation.y !== displayAngle || model.scale.x !== 1.16;
+                model.rotation.y = targetAngle;
+                model.scale.setScalar(targetScale);
             } else {
-                model.rotation.y = MathUtils.euclideanModulo(angle + delta * 0.48, fullTurn);
-                model.scale.setScalar(Math.abs(1 - scale) < 0.002 ? 1 : MathUtils.damp(scale, 1, 10, delta));
-                moving = true;
+                const turn = targetAngle - angle;
+                model.rotation.y = Math.abs(turn) < 0.005 ? targetAngle : angle + turn * (1 - Math.exp(-9 * delta));
+                model.scale.setScalar(Math.abs(targetScale - scale) < 0.002 ? targetScale : MathUtils.damp(scale, targetScale, 10, delta));
+                moving ||= model.rotation.y !== targetAngle || model.scale.x !== targetScale;
             }
 
             if (!tile.needsPaint && angle === model.rotation.y && scale === model.scale.x) continue;

@@ -212,6 +212,10 @@ export function mountStackScene(
     function render(now: number) {
         frame = 0;
         if (disposed || !inView || document.hidden || !contextAvailable) return;
+        if (lastFrame && now - lastFrame < 30) {   // 초당 약 30번만 그림
+            schedule();
+            return;
+        }
         const reduced = motion.matches;
         const delta = Math.min(lastFrame ? now - lastFrame : 16, 40);
         lastFrame = now;

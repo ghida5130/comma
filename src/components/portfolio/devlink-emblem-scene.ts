@@ -325,8 +325,14 @@ export function mountDevlinkEmblem(canvas: HTMLCanvasElement, onReady: (ready: b
         renderer.render(scene, camera);
     }
 
-    function tick() {
+    let lastDraw = 0;
+    function tick(now: number) {
         frame = 0;
+        if (now - lastDraw < 30) {             // 초당 약 30번만 그림
+            schedule();
+            return;
+        }
+        lastDraw = now;
         timer.update();
         elapsed += Math.min(timer.getDelta(), 0.05);
         draw();

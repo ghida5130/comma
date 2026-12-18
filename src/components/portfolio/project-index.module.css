@@ -136,6 +136,11 @@
     white-space: nowrap;
 }
 
+.badge[data-meta] { border: 1px solid #c9d1e0; background: #ffffffb3; color: #46526b; padding: 2px 6px; }
+.badge[data-meta="award"] { border-color: #e2c98a; background: #fdf3d6; color: #7a5a12; }
+
+.minorMeta { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: 1px; }
+
 .badge[data-role="BackEnd"] { background: #e9e5f7; color: #55417f; }
 .badge[data-role="Data"] { background: #dfeee9; color: #295c4d; }
 .badge[data-role="AI 연동"] { background: #f6e8d8; color: #794726; }

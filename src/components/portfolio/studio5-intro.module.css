@@ -1,6 +1,6 @@
 .intro {
     display: grid;
-    grid-template-areas: "copy stage" "highlights highlights";
+    grid-template-areas: "copy stage";
     grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
     align-items: center;
     column-gap: clamp(20px, 4vw, 60px);
@@ -151,54 +151,10 @@
     color: var(--s5-accent);
 }
 
-.highlights {
-    display: grid;
-    grid-area: highlights;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(10px, 1.4vw, 18px);
-    margin-top: clamp(18px, 2.4vw, 34px);
-}
-
-.highlights a {
-    display: grid;
-    gap: 5px;
-    height: 100%;
-    padding: 18px 22px 16px;
-    border: 1px solid var(--s5-line);
-    border-radius: 16px;
-    background: #ffffffa8;
-    transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
-}
-
-.highlights a:hover {
-    border-color: #6f8ff0;
-    box-shadow: 0 14px 30px #3a55b01f;
-    transform: translateY(-3px);
-}
-
-.highlights strong {
-    color: var(--s5-accent);
-    font-size: clamp(1.3rem, 2.05vw, 1.78rem);
-    font-weight: 780;
-    letter-spacing: -0.045em;
-}
-
-.highlights a > span {
-    color: var(--s5-muted);
-    font-size: 0.9rem;
-}
-
-.highlights small {
-    margin-top: 6px;
-    font-size: 0.856rem;
-    font-weight: 700;
-}
-
 @media (max-width: 760px) {
     .intro {
-        grid-template-areas: "copy" "stage" "highlights";
+        grid-template-areas: "copy" "stage";
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .highlights { grid-template-columns: minmax(0, 1fr); }
 }

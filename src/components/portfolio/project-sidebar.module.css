@@ -20,9 +20,20 @@
     height: 100%;
     flex-direction: column;
     padding: 14px 14px max(72px, calc(env(safe-area-inset-bottom) + 58px));
-    border-right: 1px solid var(--s5-line);
     pointer-events: none;
 }
+
+/* 목차 내용을 담는 묶음. 넓은 화면에서는 유리 알약 모양 배경(.glass) 위에 놓임 */
+.capsule {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    isolation: isolate;
+}
+
+.glass { display: none; }
 
 .toggle {
     position: absolute;
@@ -45,24 +56,44 @@
 
 .shell[data-visible="true"] .toggle { pointer-events: auto; }
 
-.heading {
+/* 위쪽 목차, 아래쪽 이력으로 가는 버튼: 줄 전체가 둥근 버튼이고 화살표가 가는 방향 쪽(위 또는 아래)에 놓임 */
+.jump {
+    display: grid;
     flex: 0 0 auto;
-    padding: 2px 6px 6px;
-    border-bottom: 1px solid var(--s5-line);
-}
-
-.heading a {
-    display: flex;
-    min-height: 30px;
-    justify-content: space-between;
-    align-items: center;
-    padding-inline: 5px;
+    justify-items: center;
+    gap: 3px;
+    margin: 3px;
+    padding: 8px 8px 9px;
+    border: 1px solid #8091b03d;
+    border-radius: 12px;
+    background: #ffffff8c;
     color: var(--s5-muted);
-    font-size: 0.76rem;
-    font-weight: 730;
+    font-size: 0.84rem;
+    line-height: 1.25;
+    font-weight: 660;
+    text-align: center;
+    transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
 }
 
-.heading a:hover { color: var(--s5-accent); }
+.jump[href="#career"] { padding: 9px 8px 8px; }
+
+.jump:hover {
+    border-color: color-mix(in srgb, var(--s5-accent) 45%, transparent);
+    background-color: #ffffffd1;
+    color: var(--s5-accent);
+}
+
+.jump:focus-visible { outline-offset: 1px; }
+
+.jumpIcon {
+    display: grid;
+    place-items: center;
+    transition: transform 220ms ease;
+}
+
+.jumpIcon svg { width: 15px; height: 15px; }
+.jump[href="#project-index"]:hover .jumpIcon { transform: translateY(-2px); }
+.jump[href="#career"]:hover .jumpIcon { transform: translateY(2px); }
 
 .list {
     display: grid;
@@ -70,7 +101,7 @@
     align-content: start;
     gap: 2px;
     padding: 5px 3px 3px;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     list-style: none;
@@ -101,8 +132,7 @@
     font-weight: 650;
 }
 
-.link:focus-visible,
-.heading a:focus-visible { outline-offset: -2px; }
+.link:focus-visible { outline-offset: -2px; }
 
 .link[aria-current] { color: var(--project-ink); }
 
@@ -162,14 +192,35 @@
     .toggle { display: none; }
 
     .panel {
-        padding: clamp(12px, 2.2dvh, 20px) 12px max(12px, env(safe-area-inset-bottom));
+        justify-content: center;
+        padding: clamp(12px, 2.2dvh, 20px) 2px max(12px, env(safe-area-inset-bottom)) 10px;
+    }
+
+    .capsule {
+        flex: 0 1 auto;
+        padding: 11px 7px 8px;
+    }
+
+    /* 배경을 내용과 따로 두어 등장할 때 배경만 모양이 변하게 함 */
+    .glass {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        display: block;
+        border: 1px solid #ffffffb8;
+        border-radius: 26px;
+        background: color-mix(in srgb, var(--s5-paper) 58%, transparent);
+        box-shadow: 0 14px 38px #2635501f, inset 0 1px 0 #ffffffd9;
+        backdrop-filter: blur(14px) saturate(1.5);
     }
 
     .shell[data-visible="true"] .panel { pointer-events: auto; }
 
-    .heading { padding: 0 2px 6px; }
-    .heading a { min-height: 30px; font-size: 0.82rem; }
-    .list { flex: 1; gap: 2px; padding: 8px 1px 6px; }
+    .list { flex: 0 1 auto; gap: 2px; padding: 2px 1px; }
+
+    .jump { margin: 2px 1px 6px; font-size: 0.9rem; }
+    .jump[href="#career"] { margin: 6px 1px 2px; }
+    .jumpIcon svg { width: 17px; height: 17px; }
 
     .link {
         min-height: 46px;
@@ -185,13 +236,52 @@
     .icon svg[data-project-logo] { width: 25px; height: 25px; }
     .summary > div { padding-inline: 50px 8px; }
 
-    .heading,
-    .list {
-        transform: translateY(5px);
+    /* 두 번째부터: 살짝 떠오르며 나타남 */
+    .capsule {
+        transform: translateY(8px);
         transition: transform 300ms var(--s5-layout-ease);
     }
 
-    .shell[data-visible="true"] :is(.heading, .list) { transform: none; }
+    .shell[data-visible="true"] .capsule { transform: none; }
+
+    /* 처음 한 번: 작은 방울이 튀어 올라와 가로로, 이어서 세로로 펼쳐지고 내용이 차례로 들어옴 */
+    .shell[data-visible="true"][data-intro="first"] .glass {
+        animation: glassIntro 900ms both;
+    }
+
+    .shell[data-visible="true"][data-intro="first"] :is(.item, .jump) {
+        animation: contentIntro 460ms cubic-bezier(0.22, 1, 0.36, 1) calc(620ms + var(--order) * 45ms) both;
+    }
+}
+
+@keyframes glassIntro {
+    0% {
+        inset: calc(50% - 26px) calc(50% - 26px);
+        opacity: 0;
+        transform: translateY(90px) scale(0.5, 1.5);
+        animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+
+    28% {
+        inset: calc(50% - 26px) calc(50% - 26px);
+        opacity: 1;
+        transform: none;
+        animation-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
+    }
+
+    58% {
+        inset: calc(50% - 26px) 0;
+        animation-timing-function: cubic-bezier(0.3, 1.25, 0.5, 1);
+    }
+
+    100% { inset: 0; }
+}
+
+@keyframes contentIntro {
+    from {
+        opacity: 0;
+        transform: translateX(10px);
+    }
 }
 
 @media (width < 1040px) {
@@ -215,7 +305,11 @@
 @media (prefers-reduced-motion: reduce) {
     .shell,
     .panel,
-    .heading,
+    .capsule,
     .list,
+    .jump,
+    .jumpIcon,
     .summary { transition: none; }
+
+    .shell[data-intro] :is(.glass, .jump, .item) { animation: none; }
 }

@@ -22,6 +22,14 @@ export default function ProjectSidebar({ projects, active, visible }: {
     const toggleRef = useRef<HTMLButtonElement>(null);
     const listRef = useRef<HTMLOListElement>(null);
     const isExpanded = visible && expanded;
+    // 처음 나타날 때만 방울이 펼쳐지는 연출을 재생하고, 한 번 사라진 뒤로는 단순하게 나타남
+    const shownOnce = useRef(false);
+    const [introDone, setIntroDone] = useState(false);
+
+    useEffect(() => {
+        if (visible) shownOnce.current = true;
+        else if (shownOnce.current) setIntroDone(true);
+    }, [visible]);
 
     useEffect(() => {
         if (visible) return;
@@ -45,7 +53,7 @@ export default function ProjectSidebar({ projects, active, visible }: {
     }, [active, isExpanded, visible]);
 
     return (
-        <aside className={styles.shell} data-visible={visible} data-expanded={isExpanded} inert={!visible}
+        <aside className={styles.shell} data-visible={visible} data-expanded={isExpanded} data-intro={introDone ? "again" : "first"} inert={!visible}
             onKeyDown={(event) => {
                 if (event.key === "Escape" && isExpanded) {
                     setExpanded(false);
@@ -58,13 +66,19 @@ export default function ProjectSidebar({ projects, active, visible }: {
                 프로젝트 목차 <span aria-hidden="true">{isExpanded ? "−" : "+"}</span>
             </button>
             <nav id="studio5-case-navigation" className={styles.panel} aria-labelledby="studio5-case-navigation-title">
-                <div className={styles.heading}>
-                    <a href="#project-index" onClick={() => setExpanded(false)} id="studio5-case-navigation-title">프로젝트 목차 <span aria-hidden="true">↑</span></a>
-                </div>
+                <div className={styles.capsule}>
+                <span className={styles.glass} aria-hidden="true" />
+                <a className={styles.jump} href="#project-index" id="studio5-case-navigation-title" onClick={() => setExpanded(false)}
+                    style={{ "--order": 0 } as CSSProperties}>
+                    <span className={styles.jumpIcon} aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+                    </span>
+                    <span>프로젝트 목차</span>
+                </a>
                 <ol className={styles.list} ref={listRef} role="list">
-                    {projects.map(({ id, title, roles, tint, ink, icon }) => (
+                    {projects.map(({ id, title, roles, tint, ink, icon }, index) => (
                         <li key={id} className={styles.item} data-active={active === id}
-                            style={{ "--project-tint": tint, "--project-ink": ink } as CSSProperties}>
+                            style={{ "--project-tint": tint, "--project-ink": ink, "--order": index + 1 } as CSSProperties}>
                             <a href={`#${id}`} className={styles.link}
                                 aria-current={active === id ? "location" : undefined}
                                 onClick={(event) => {
@@ -83,6 +97,14 @@ export default function ProjectSidebar({ projects, active, visible }: {
                         </li>
                     ))}
                 </ol>
+                <a className={styles.jump} href="#career" onClick={() => setExpanded(false)}
+                    style={{ "--order": projects.length + 1 } as CSSProperties}>
+                    <span>이력과 수상</span>
+                    <span className={styles.jumpIcon} aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
+                    </span>
+                </a>
+                </div>
             </nav>
         </aside>
     );

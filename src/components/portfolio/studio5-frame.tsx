@@ -173,7 +173,7 @@ export default function Studio5Frame({ projects, overview, cases, children }: {
                     <a className={styles.signature} href="#studio5-top">박성수</a>
                     <nav aria-label="포트폴리오 탐색">
                         <a href="#project-index" aria-current={active === "project-index" || currentCase ? "location" : undefined}>프로젝트</a>
-                        <a href="#career" aria-current={active === "career" ? "location" : undefined}>이력</a>
+                        <a href="#career" aria-current={active === "career" ? "location" : undefined}>이력과 수상</a>
                         <a href="https://github.com/ghida5130">GitHub <span aria-hidden="true">↗</span></a>
                     </nav>
                     {currentCase && <a className={styles.currentCase} href={`#${currentCase.id}`}>{currentCase.title}</a>}

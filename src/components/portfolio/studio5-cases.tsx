@@ -185,10 +185,11 @@ function ProjectCase({ project, detail }: { project: StudioProject; detail?: Cas
                     <FadeInSection><ProjectMedia project={project} focus={focus} /></FadeInSection>
                 </div>
             </div>
-            {stories.map(({ title: storyTitle, problem, solution, visuals, slot }, index) => {
+            {stories.map(({ title: storyTitle, kind, problem, solution, visuals, slot }, index) => {
+                const solvingCount = stories.filter((item) => !item.kind).length;
                 const header = (
                     <header className={styles.storyHeader}>
-                        <span>문제 해결{stories.length > 1 ? ` ${index + 1}` : ""}</span>
+                        <span>{kind ?? `문제 해결${solvingCount > 1 ? ` ${stories.slice(0, index + 1).filter((item) => !item.kind).length}` : ""}`}</span>
                         <h4>{storyTitle}</h4>
                     </header>
                 );

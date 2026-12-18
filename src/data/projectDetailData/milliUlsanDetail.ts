@@ -115,7 +115,7 @@ export const milliUlsanDetail: DetailDataType = {
                 "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/milliulsan/milliulsan_2.webp",
         },
         {
-            title: "MilliUlsan - 병원 시설 조회",
+            title: "MilliUlsan - 홈 화면 (모바일)",
             content:
                 "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/milliulsan/milliulsan_3.webp",
         },

@@ -11,6 +11,9 @@ export interface StudioProject {
     description: string;
     headline: string;
     category: string;
+    /** 팀 인원(숫자), 인원을 확인하지 못한 팀("team"), 개인("solo") */
+    team: number | "team" | "solo";
+    award?: string;
     role: string;
     period?: string;
     stack: string[];
@@ -53,10 +56,12 @@ export const studioProjects: readonly StudioProject[] = [
     {
         id: "devlink",
         title: "DevLink",
-        description: "팀원의 AI 코딩 도구를 MCP로 연결해 작업을 요청하고 대화와 진행 상황을 공유하는 오픈소스 서비스입니다.",
+        description: "팀원들의 AI 코딩 도구가 MCP로 직접 대화를 주고받으며 작업을 요청하고 진행 상황을 공유하는 오픈소스 서비스",
         headline: "SSE 재연결 뒤 누락된 대화 복구",
         category: "오픈소스 협업 도구",
-        role: "6인 팀 · 웹 프론트엔드 · 서버 인증과 실시간 동기화",
+        team: 6,
+        award: "우수상",
+        role: "프론트엔드 (서버 인증, 실시간 동기화)",
         period: "2026.10.06–11.23",
         stack: ["React", "TypeScript", "Vite", "TanStack Query", "i18next", "Spring Boot", "PostgreSQL", "SSE", "MCP"],
         contributions: [
@@ -92,7 +97,8 @@ export const studioProjects: readonly StudioProject[] = [
     existingProject("bbangbeomdae", {
         headline: "API 응답별 상세 화면 표시",
         category: "모바일 웹 성능",
-        role: "5인 팀 · 프론트엔드 2명 중 1명",
+        team: 5,
+        role: "프론트엔드 (2명 중 1명)",
         period: "2026.05.25–09.25",
         stack: ["React", "TypeScript", "TanStack Query", "Redux", "Tailwind CSS", "MSW", "카카오맵 SDK"],
         contributions: [
@@ -115,7 +121,8 @@ export const studioProjects: readonly StudioProject[] = [
     existingProject("onmaum", {
         headline: "돌봄 상태 갱신과 학습 데이터 처리",
         category: "돌봄 서비스와 데이터 처리",
-        role: "팀장 · 프론트엔드 · 학습 데이터 전처리와 분산 처리",
+        team: 6,
+        role: "팀장, 프론트엔드 (학습 데이터 전처리, 분산 처리)",
         period: "2026.08.18–10.02",
         stack: ["React", "TypeScript", "TanStack Query", "SSE", "Web Push", "Python", "PyArrow", "Spark", "HDFS"],
         contributions: [
@@ -139,7 +146,8 @@ export const studioProjects: readonly StudioProject[] = [
     existingProject("meleti", {
         headline: "60권 책장 진입 시의 화면 멈춤 개선",
         category: "3D 도서 뷰어",
-        role: "개인 프로젝트 · 1인 기획 및 개발",
+        team: "solo",
+        role: "1인 기획 및 개발",
         stack: ["Next.js", "TypeScript", "Three.js", "Firebase", "TanStack Query", "Redux", "Recharts"],
         contributions: [
             "책의 판형과 두께를 3D로 둘러보고 서재의 책을 책장에 꽂아 비교하는 화면을 만들었습니다.",
@@ -160,7 +168,9 @@ export const studioProjects: readonly StudioProject[] = [
     existingProject("elephantB2B", {
         headline: "협업 이력과 사업 자료 검색",
         category: "기업 협업 대시보드",
-        role: "기업 협업 팀 · 요구사항 검토 · 프론트엔드와 UI 개선",
+        team: 4,
+        award: "최우수상",
+        role: "프론트엔드 (요구사항 검토, UI 개선)",
         stack: ["Google Apps Script", "Google Sheets", "Gemini API", "RAG"],
         contributions: [
             "기업 실무자 면담에 참여해 사회공헌 협업을 검토할 때 자주 찾는 자료와 조건을 정리했습니다.",
@@ -181,7 +191,8 @@ export const studioProjects: readonly StudioProject[] = [
     existingProject("gordi", {
         headline: "요소를 기준으로 협업 커서 동기화",
         category: "실시간 협업 UI",
-        role: "팀 프로젝트 · 프론트엔드 · 협업 커서",
+        team: 7,
+        role: "프론트엔드 (협업 커서)",
         period: "2026.07.06–08.14",
         stack: ["React", "JavaScript", "TanStack Query", "Zustand", "Tailwind CSS", "WebSocket", "STOMP", "LiveKit"],
         contributions: [
@@ -200,7 +211,8 @@ export const studioProjects: readonly StudioProject[] = [
     existingProject("milliulsan", {
         headline: "지연 렌더링 이후 시계 초기화",
         category: "지역 정보 대시보드",
-        role: "개인 프로젝트 · 모듈 구조와 BFF 서버 구현",
+        team: "solo",
+        role: "프론트엔드 (모듈 구조, BFF 서버 구현)",
         stack: ["React", "TypeScript", "styled-components", "Recoil", "TanStack Query", "Express", "AWS EC2"],
         contributions: [
             "공통 카드와 그리드를 여러 기능에 재사용해 사용자가 필요한 정보 모듈을 고르도록 했습니다.",
@@ -222,7 +234,8 @@ export const studioProjects: readonly StudioProject[] = [
     existingProject("lumos", {
         headline: "MSW로 여행 화면의 API 흐름 확인",
         category: "야간 관광 서비스",
-        role: "팀 프로젝트 · Vue 프론트엔드",
+        team: "team",
+        role: "프론트엔드 (Vue)",
         stack: ["Vue.js", "Pinia", "TanStack Query", "MSW", "Google Maps API"],
         contributions: [
             "야간 관광지 조회와 여행 코스 추천 화면을 Vue.js로 개발했습니다.",
@@ -240,7 +253,8 @@ export const studioProjects: readonly StudioProject[] = [
     existingProject("millivie", {
         headline: "최근 본 영화와 목록 이어보기",
         category: "영화 탐색과 리뷰",
-        role: "개인 프로젝트 · 프론트엔드와 리뷰 데이터 처리",
+        team: "solo",
+        role: "프론트엔드 (리뷰 데이터 처리)",
         stack: ["Next.js", "JavaScript", "MongoDB"],
         contributions: [
             "영화 탐색과 검색 그리고 즐겨찾기 화면을 만들었습니다.",
@@ -262,7 +276,9 @@ export const studioProjects: readonly StudioProject[] = [
     existingProject("traveldamoa", {
         headline: "지도 핀으로 관광지 혼잡도 비교",
         category: "모바일 관광 지도",
-        role: "4인 팀 · 프론트엔드 · 데이터 형식과 진행 조율",
+        team: 4,
+        award: "장려상",
+        role: "프론트엔드 (데이터 형식, 진행 조율)",
         period: "2022",
         stack: ["JavaScript", "HTML", "CSS", "Django 템플릿", "카카오맵 API", "Tour API"],
         contributions: [
@@ -334,3 +350,10 @@ export const studioCareer: readonly { kind: CareerKind; period: string; title: s
         description: "전기공학 전공 · AI응용 복수전공",
     },
 ];
+
+/** 프로젝트 규모 표시. short는 목차처럼 좁은 자리용 */
+export function teamLabel(team: StudioProject["team"], short = false): string {
+    if (team === "solo") return short ? "개인" : "개인 프로젝트";
+    if (team === "team") return short ? "팀" : "팀 프로젝트";
+    return short ? `${team}인 팀` : `${team}인 팀 프로젝트`;
+}

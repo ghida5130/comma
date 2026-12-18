@@ -26,6 +26,8 @@
     color-scheme: light;
     scroll-padding-top: 77px;
     scroll-behavior: smooth;
+    /* 스크롤바 자리를 항상 확보: 확대 창을 열고 닫을 때 화면 폭이 달라지지 않게 함 */
+    scrollbar-gutter: stable;
 }
 
 :global(html):has(.scene[data-project-jump="true"]) { overflow-anchor: none; }

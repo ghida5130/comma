@@ -59,29 +59,24 @@ export const meletiDetail: DetailDataType = {
     ],
     images: [
         {
-            title: "Meleti - 메인 페이지",
+            title: "Meleti - 3D 도서 크기 비교",
             content:
                 "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/meleti/meleti_1.webp",
         },
         {
-            title: "Meleti - 도서 상세 페이지",
+            title: "Meleti - 내 서재",
             content:
                 "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/meleti/meleti_2.webp",
         },
         {
-            title: "Meleti - 마이페이지",
+            title: "Meleti - 서재 화면 (모바일)",
             content:
                 "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/meleti/meleti_3.webp",
         },
         {
-            title: "Meleti - 3D 도서 둘러보기 (모바일)",
+            title: "Meleti - 홈 화면 (모바일)",
             content:
                 "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/meleti/meleti_4.webp",
-        },
-        {
-            title: "Meleti - 3D 도서 크기 비교",
-            content:
-                "https://raw.githubusercontent.com/ghida5130/image-assets/refs/heads/main/comma/projects/meleti/meleti_5.webp",
         },
     ],
 };

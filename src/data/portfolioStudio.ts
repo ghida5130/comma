@@ -298,7 +298,7 @@ export const studioProjects: readonly StudioProject[] = [
     }),
 ];
 
-export type CareerKind = "education" | "certificate" | "activity" | "university";
+export type CareerKind = "education" | "certificate" | "activity";
 
 /* 시작 날짜가 최근인 순서 */
 export const studioCareer: readonly { kind: CareerKind; period: string; title: string; description: string }[] = [
@@ -312,13 +312,13 @@ export const studioCareer: readonly { kind: CareerKind; period: string; title: s
         kind: "certificate",
         period: "2026.03",
         title: "SQLD",
-        description: "한국데이터산업진흥원 SQL 개발자 자격",
+        description: "SQL 개발자",
     },
     {
         kind: "education",
         period: "2026.01–06 · 1학기",
         title: "삼성 청년 SW·AI 아카데미",
-        description: "15기 Java 과정의 1학기 교육 925시간을 이수했습니다. Java·Spring Boot·Vue.js를 배운 뒤 팀 프로젝트에서 프론트엔드와 서버를 개발했습니다.",
+        description: "15기 Java 과정 1학기 925시간 동안 Java·Spring Boot·Vue.js를 배우고 팀 프로젝트의 프론트엔드와 서버를 개발했습니다.",
     },
     {
         kind: "education",
@@ -330,13 +330,7 @@ export const studioCareer: readonly { kind: CareerKind; period: string; title: s
         kind: "certificate",
         period: "2025.06",
         title: "정보처리기사",
-        description: "한국산업인력공단 국가기술자격",
-    },
-    {
-        kind: "activity",
-        period: "2023.02",
-        title: "1784 스쿨혁명 교육봉사",
-        description: "초등학생이 블록코딩으로 로봇의 움직임을 제어하는 실습을 지도했습니다.",
+        description: "국가기술자격",
     },
     {
         kind: "activity",
@@ -345,7 +339,13 @@ export const studioCareer: readonly { kind: CareerKind; period: string; title: s
         description: "정기 기술 세미나를 운영하고 프로젝트의 시작·중간·종료 시점마다 진행 내용을 공유하는 자리를 마련했습니다.",
     },
     {
-        kind: "university",
+        kind: "activity",
+        period: "2023.02",
+        title: "1784 스쿨혁명 교육봉사",
+        description: "초등학생이 블록코딩으로 로봇의 움직임을 제어하는 실습을 지도했습니다.",
+    },
+    {
+        kind: "education",
         period: "2020.03–2024.02",
         title: "대구대학교",
         description: "전기공학 전공 · AI응용 복수전공",

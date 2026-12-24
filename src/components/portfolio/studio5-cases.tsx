@@ -72,12 +72,11 @@ const majorAwardTitles = [
     "2022 한국관광공사 관광데이터 활용 공모전",
 ];
 
-const careerKinds: Record<CareerKind, string> = {
-    education: "교육",
-    certificate: "자격",
-    activity: "대외활동",
-    university: "대학",
-};
+const careerGroups: readonly { kind: CareerKind; label: string }[] = [
+    { kind: "education", label: "교육" },
+    { kind: "certificate", label: "자격" },
+    { kind: "activity", label: "활동" },
+];
 const majorAwards = majorAwardTitles.flatMap((title) => prizeData.filter((prize) => prize.title === title));
 const otherAwards = prizeData.filter(({ title }) => !majorAwardTitles.includes(title));
 
@@ -329,19 +328,22 @@ export function Studio5Career() {
         <section id="career" aria-labelledby="studio5-career-title" className={styles.career} data-studio5-section data-wash="#eef0f5" tabIndex={-1}>
             <StudioSectionTitle id="studio5-career-title">이력과 수상</StudioSectionTitle>
             <FadeInSection className={styles.careerGrid}>
-                <section>
-                    <h3>교육·활동·자격</h3>
-                    <ol role="list">
-                        {studioCareer.map(({ kind, period, title, description }) => (
-                            <li key={title} data-kind={kind}>
-                                <h4>{title}</h4>
-                                <b>{careerKinds[kind]}</b>
-                                <time>{period}</time>
-                                <p>{description}</p>
-                            </li>
-                        ))}
-                    </ol>
-                </section>
+                <div className={styles.careerGroups}>
+                    {careerGroups.map(({ kind, label }) => (
+                        <section key={kind} className={styles.careerGroup} data-kind={kind} aria-labelledby={`career-${kind}`}>
+                            <h3 id={`career-${kind}`}>{label}</h3>
+                            <ul role="list">
+                                {studioCareer.filter((item) => item.kind === kind).map(({ period, title, description }) => (
+                                    <li key={title}>
+                                        <h4>{title}</h4>
+                                        <time>{period}</time>
+                                        <p>{description}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    ))}
+                </div>
                 <section>
                     <h3>수상</h3>
                     <ul className={styles.majorAwards} role="list" aria-label="주요 수상">

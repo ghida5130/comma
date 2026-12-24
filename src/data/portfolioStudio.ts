@@ -170,7 +170,8 @@ export const studioProjects: readonly StudioProject[] = [
         category: "기업 협업 대시보드",
         team: 4,
         award: "최우수상",
-        role: "프론트엔드 (요구사항 검토, UI 개선)",
+        role: "팀장, 프론트엔드 (요구사항 분석, UI 개선)",
+        period: "2025.08–09",
         stack: ["Google Apps Script", "Google Sheets", "Gemini API", "RAG"],
         contributions: [
             "기업 실무자 면담에 참여해 사회공헌 협업을 검토할 때 자주 찾는 자료와 조건을 정리했습니다.",

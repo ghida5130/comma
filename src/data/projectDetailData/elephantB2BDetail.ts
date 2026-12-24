@@ -2,7 +2,7 @@ import { DetailDataType } from "@/types/type";
 
 export const elephantB2BDetail: DetailDataType = {
     title: "코끼리공장 B2B 대시보드",
-    develop: "기업 협업 팀 프로젝트 · 프론트엔드 및 UI 개선",
+    develop: "기업 협업 팀 프로젝트 · 팀장 · 프론트엔드 및 UI 개선",
     description: "기업 자료를 정리하고 사회공헌 협업 검토와 제안을 돕는 B2B 서비스",
     skills: ["gas", "sheets", "gemini"],
     motivation:

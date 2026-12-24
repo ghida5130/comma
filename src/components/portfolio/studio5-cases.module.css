@@ -39,23 +39,23 @@
     min-width: 0;
 }
 
-/* 3D 요소 자리: 배경 없이 점선으로만 영역 표시 */
+/* 상징 요소가 없는 프로젝트 */
+.headerGrid[data-text-only] {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* 프로젝트를 상징하는 요소 */
 .emblem {
+    position: relative;
     display: grid;
     place-items: center;
     align-self: stretch;
     min-height: clamp(220px, 22vw, 300px);
-    border: 1.5px dashed color-mix(in srgb, var(--case-accent) 38%, transparent);
     border-radius: 18px;
     color: color-mix(in srgb, var(--case-accent) 55%, transparent);
     font-size: 0.82rem;
     font-weight: 700;
     letter-spacing: 0.12em;
-}
-
-.emblem[data-filled] {
-    position: relative;
-    border: 0;
 }
 
 /* 화면 밖에 있는 동안에는 안쪽 CSS 애니메이션을 멈춤 */

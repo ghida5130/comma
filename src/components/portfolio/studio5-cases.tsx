@@ -175,6 +175,7 @@ function ProjectCase({ project, detail }: { project: StudioProject; detail?: Cas
     const { duties, stories, architecture } = detail ?? caseDetails[id];
 
     const FlatEmblem = flatEmblems[id];
+    const showEmblem = hasEmblem(id) || FlatEmblem !== undefined;
     return (
         <article
             id={`case-${id}`}
@@ -188,7 +189,7 @@ function ProjectCase({ project, detail }: { project: StudioProject; detail?: Cas
         >
             <header className={styles.caseHeader}>
                 <FadeInSection>
-                    <div className={styles.headerGrid}>
+                    <div className={styles.headerGrid} data-text-only={!showEmblem || undefined}>
                     <div className={styles.headerText}>
                     <div className={styles.titleRow}>
                         <CaseTitle id={id} title={title} />
@@ -204,9 +205,9 @@ function ProjectCase({ project, detail }: { project: StudioProject; detail?: Cas
                     <p className={styles.description}>{description}</p>
                     <ProjectMeta project={project} />
                     </div>
-                    {/* 프로젝트를 상징하는 3D 요소가 들어갈 자리 (배경 없음) */}
-                    <div className={styles.emblem} data-case-emblem={id} data-filled={hasEmblem(id) || id in flatEmblems || undefined} aria-hidden={id === "bbangbeomdae" || id === "gordi" ? undefined : true}>
-                        {hasEmblem(id) ? <CaseEmblem kind={id} /> : FlatEmblem ? <><FlatEmblem /><OffscreenPause /></> : <span>3D</span>}
+                    {/* 프로젝트를 상징하는 요소 (배경 없음). 상징 요소가 없는 프로젝트는 글만 표시 */}
+                    {showEmblem && <div className={styles.emblem} data-case-emblem={id} aria-hidden={id === "bbangbeomdae" || id === "gordi" ? undefined : true}>
+                        {hasEmblem(id) ? <CaseEmblem kind={id} /> : FlatEmblem && <><FlatEmblem /><OffscreenPause /></>}
                         {/* Meleti: 실제 책장 사진 액자. 액자(4:3)는 그대로 두고 사진이 비율을 유지한 채 액자를 채움 */}
                         {id === "meleti" && (
                             <div className={styles.emblemPhoto}>
@@ -215,7 +216,7 @@ function ProjectCase({ project, detail }: { project: StudioProject; detail?: Cas
                                 </div>
                             </div>
                         )}
-                    </div>
+                    </div>}
                     </div>
                 </FadeInSection>
             </header>

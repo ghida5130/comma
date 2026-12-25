@@ -42,10 +42,29 @@
 .hiddenFace { fill: var(--m-hidden); }
 
 .verdictNote {
+    display: flex;
+    flex-wrap: wrap;
     grid-column: 1;
+    gap: 4px 18px;
     color: var(--m-muted);
     font-size: 0.8rem;
 }
+
+.verdictNote span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.verdictNote span::before {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--m-accent);
+    content: "";
+}
+
+.verdictNote span[data-kind="hidden"]::before { background: var(--m-hidden); }
 
 .occlusionSide {
     display: grid;
@@ -101,12 +120,6 @@
 .frames {
     display: grid;
     gap: 16px;
-}
-
-.framesNote {
-    margin-top: -6px;
-    color: var(--m-muted);
-    font-size: 0.8rem;
 }
 
 .frameRow {

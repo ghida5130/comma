@@ -1,0 +1,199 @@
+.root {
+    --own: #7c3aed;
+    --wrong: #e11d48;
+    container-type: inline-size;
+}
+
+.screens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 14px;
+}
+
+.screens p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin-bottom: 7px;
+    font-size: 0.878rem;
+    font-weight: 700;
+}
+
+.screens p span {
+    color: var(--v-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.screen {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 720 / 420;
+    border-radius: 12px;
+    background: #f6f7fa;
+    container-type: inline-size;
+    box-shadow: inset 0 0 0 1px var(--v-line);
+}
+
+/* 실제 마우스 커서 대신 Gordi 커서를 보여줌. 세로로 미는 동작은 페이지 스크롤로 남김 */
+.screen[data-pad],
+.screen[data-pad] * { cursor: none !important; }
+
+.screen[data-pad] {
+    touch-action: pan-y;
+    user-select: none;
+}
+
+/* 화면 안의 크기는 화면 너비(cqw)에 맞춰 함께 줄어듦 */
+.board,
+.row,
+.fitting,
+.drawer { position: absolute; }
+
+.board {
+    border-radius: 2.6cqw;
+    background: #fff;
+    box-shadow: 0 0 0 1px #e2e8f0;
+}
+
+/* 왼쪽 색 띠가 티어 이름 자리 */
+.row {
+    border-radius: 2cqw;
+    background: linear-gradient(to right, var(--tier) var(--label), var(--tier-soft) var(--label));
+}
+
+.row[data-tier="red"] { --tier: #f2b8b5; --tier-soft: #fff4f2; }
+.row[data-tier="orange"] { --tier: #f5cca4; --tier-soft: #fff7ed; }
+
+/* 화면 양옆에서 나온 UI */
+.fitting,
+.drawer {
+    display: grid;
+    align-content: center;
+    gap: 2cqw;
+    border-radius: 3cqw;
+    background: #fff;
+    box-shadow: 0 0 0 1px #e2e8f0, 0 6px 18px rgb(15 23 42 / 14%);
+}
+
+.fitting { padding: 0 3cqw 0 6cqw; }
+.drawer { padding: 0 6cqw 0 3cqw; }
+
+.fitting > div {
+    aspect-ratio: 1;
+    border-radius: 1.8cqw;
+}
+
+.fitting i {
+    height: 4.4cqw;
+    border-radius: 1.6cqw;
+    background: #c4b5fd;
+}
+
+.drawer i {
+    height: 12.5cqw;
+    border-radius: 1.8cqw;
+    background: #edf0f5;
+}
+
+.item {
+    position: absolute;
+    overflow: hidden;
+    border-radius: 1.8cqw;
+    box-shadow: 0 0 0 1px #e2e8f0;
+}
+
+.item[data-mark="own"] { box-shadow: 0 0 0 2px var(--own); }
+.item[data-mark="wrong"] { box-shadow: 0 0 0 2px var(--wrong); }
+
+.cursor {
+    position: absolute;
+    z-index: 1;
+    width: 0;
+    height: 0;
+    color: var(--own);
+    pointer-events: none;
+    transition: opacity 160ms;
+}
+
+.cursor[data-hidden] { opacity: 0; }
+.cursor[data-tone="wrong"] { color: var(--wrong); }
+
+.cursor svg {
+    display: block;
+    width: 28px;
+    height: 28px;
+    margin: -2px 0 0 -2px;
+    overflow: visible;
+    filter: drop-shadow(0 3px 4px rgb(15 23 42 / 22%));
+}
+
+.cursor span {
+    position: absolute;
+    top: 24px;
+    left: 14px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: currentColor;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 90%), 0 4px 12px rgb(15 23 42 / 18%);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+    -webkit-text-fill-color: #fff;
+}
+
+/* 이름표 자리: 화면 끝에서 잘리지 않게 왼쪽이나 오른쪽에 둠. 화면 좌표 커서는 위쪽에 두어 두 이름표가 겹치지 않게 함 */
+.cursor[data-side="left"] span {
+    right: -4px;
+    left: auto;
+}
+
+.cursor[data-tone="wrong"] span {
+    top: auto;
+    bottom: 5px;
+}
+
+.values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 0;
+}
+
+.values > div {
+    --tone: var(--own);
+    padding: 11px 13px 12px;
+    border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+    border-radius: 9px;
+    background: #fff;
+    line-height: 1.5;
+}
+
+.values > div[data-tone="wrong"] { --tone: var(--wrong); }
+
+.values dt {
+    color: var(--tone);
+    font-size: 0.867rem;
+    font-weight: 740;
+}
+
+.values dd {
+    margin: 0;
+    color: var(--v-muted);
+    font-size: 0.867rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.values strong { color: var(--tone); }
+
+@container (max-width: 460px) {
+    .screens,
+    .values { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cursor { transition: none; }
+}

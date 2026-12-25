@@ -43,7 +43,7 @@ const clothingShapes: Record<string, ReactNode> = {
 }
 
 
-function ClothingArtwork({ item, className = "" }: { item: Clothing; className?: string }) {
+export function ClothingArtwork({ item, className = "" }: { item: Clothing; className?: string }) {
   return (
     <div className={`flex items-center justify-center overflow-hidden ${item.surface} ${className}`}>
       <svg aria-hidden="true" viewBox="0 0 104 104" className={`h-full w-full drop-shadow-sm ${item.color}`}>
@@ -63,7 +63,7 @@ type Clothing = { id: string; name: string; artwork: string; color: string; surf
 type TierRow = { tier: string; position: string; width: string; surface: string; label: string; items: Clothing[]; dropTarget?: boolean; delay: number };
 type CursorProps = { label: string; color: string; labelColor: string; x: number[]; y: number[]; duration: number; delay?: number; draggedItem?: Clothing };
 
-const clothes: Record<string, Clothing> = {
+export const clothes: Record<string, Clothing> = {
   shirt: {
     id: "shirt",
     name: "블루 셔츠",

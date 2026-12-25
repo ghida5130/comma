@@ -39,7 +39,7 @@ export const meletiDetail: DetailDataType = {
             title: "정보 갱신 주기와 사용자 조작에 맞춘 렌더링",
             content: [
                 "검색엔진에 초기 도서 콘텐츠를 제공하도록 **도서 상세 조회와 본문을 Server Component로 구성**",
-                "사용자별로 달라지지 않는 베스트셀러·신간에 **1시간 주기 ISR**을 적용해 랜딩 페이지의 캐시 재사용",
+                "사용자별로 달라지지 않는 베스트셀러·신간에 **하루 주기 ISR**을 적용해 랜딩 페이지의 캐시 재사용",
                 "브라우저 조작이 필요한 **3D 뷰어와 검색·기록 입력을 Client Component로 분리**",
             ],
             link: [{ title: "Next.js ISR 정리", url: "https://cstelladev.tistory.com/84" }],

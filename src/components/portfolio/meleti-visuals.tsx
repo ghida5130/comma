@@ -83,11 +83,14 @@ export function MeletiOcclusionVisual() {
                     </div>
                 </dl>
                 <p className={styles.count}>
-                    <span>이미지 업로드</span>
+                    <span>이미지 업로드 (임의 60권 기준)</span>
                     <strong>240장 → 131장</strong>
                 </p>
             </div>
-            <p className={styles.verdictNote}>아래 칸은 책마다 뒷면 · 표지의 판정 결과</p>
+            <p className={styles.verdictNote}>
+                <span data-kind="exposed">드러난 면 (이미지 표시)</span>
+                <span data-kind="hidden">가려진 면 (생략)</span>
+            </p>
         </div>
     );
 }
@@ -114,7 +117,6 @@ const SHORT_FRAMES = Array.from({ length: 22 }, (_, index) => index);
 export function MeletiFramesVisual() {
     return (
         <div className={styles.frames}>
-            <p className={styles.framesNote}>칸 하나 = 프레임 하나 · 칸이 길수록 화면이 멈춘 시간</p>
             <section className={styles.frameRow} data-tone="before">
                 <h6>개선 전</h6>
                 <div className={styles.frameBody}>

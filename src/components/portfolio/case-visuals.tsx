@@ -1,7 +1,16 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { CaseVisual, FlowLane } from "@/data/caseDetails";
 import styles from "./case-visuals.module.css";
+import { CursorShareVisual } from "./cursor-share-visual";
 import { MeletiFramesVisual, MeletiOcclusionVisual } from "./meleti-visuals";
+import { SseTimelineVisual } from "./sse-timeline-visual";
+
+const figures = {
+    meletiFrames: MeletiFramesVisual,
+    meletiOcclusion: MeletiOcclusionVisual,
+    sseTimeline: SseTimelineVisual,
+    cursorShare: CursorShareVisual,
+};
 
 /** "**강조**" 표기를 굵은 글씨로 바꿉니다. */
 export function rich(text: string): ReactNode {
@@ -34,9 +43,12 @@ function VisualBody({ visual }: { visual: CaseVisual }) {
                         <tr>{visual.head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr>
                     </thead>
                     <tbody>
-                        {visual.rows.map(([label, ...cells]) => (
-                            <tr key={label}>
-                                <th scope="row">{label}</th>
+                        {visual.rows.map(([label, ...cells], rowIndex) => (
+                            <tr key={label} data-selected={rowIndex === visual.selected || undefined}>
+                                <th scope="row">
+                                    {rowIndex === visual.selected && <span className={styles.check} role="img" aria-label="선택">✓</span>}
+                                    {label}
+                                </th>
                                 {cells.map((cell, index) => <td key={index}>{cell}</td>)}
                             </tr>
                         ))}
@@ -44,7 +56,7 @@ function VisualBody({ visual }: { visual: CaseVisual }) {
                 </table>
             );
         case "flow":
-            return <div className={styles.flow}>{visual.lanes.map((lane) => <Lane key={lane.label} {...lane} />)}</div>;
+            return <div className={styles.flow} data-look={visual.look}>{visual.lanes.map((lane) => <Lane key={lane.label} {...lane} />)}</div>;
         case "bars": {
             const max = Math.max(...visual.items.map(({ value }) => value));
             return (
@@ -97,8 +109,10 @@ function VisualBody({ visual }: { visual: CaseVisual }) {
                     ))}
                 </ul>
             );
-        case "figure":
-            return visual.name === "meletiFrames" ? <MeletiFramesVisual /> : <MeletiOcclusionVisual />;
+        case "figure": {
+            const Figure = figures[visual.name];
+            return <Figure />;
+        }
         case "cards":
             return (
                 <ul className={styles.cards} role="list">

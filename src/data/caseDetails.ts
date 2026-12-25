@@ -11,30 +11,43 @@ export interface FlowLane {
 }
 
 export type CaseVisual =
-    | { type: "table"; title: string; head: readonly string[]; rows: readonly (readonly string[])[]; caption?: string }
-    | { type: "flow"; title: string; lanes: readonly FlowLane[]; caption?: string }
+    /** selected: 여러 방법 중 고른 행의 번호(0부터). 체크 표시와 강조색으로 보여줌 */
+    | { type: "table"; title: string; head: readonly string[]; rows: readonly (readonly string[])[]; selected?: number; caption?: string }
+    /** look: "line"(선과 점)은 아키텍처에 씀. 없으면 얇은 테두리 박스 */
+    | { type: "flow"; title: string; look?: "line"; lanes: readonly FlowLane[]; caption?: string }
     | { type: "bars"; title: string; unit: string; items: readonly { label: string; value: number; highlight?: boolean }[]; caption?: string }
     | { type: "pairs"; title: string; unit: string; items: readonly { label: string; before: number; after: number; delta: string }[]; caption?: string }
     | { type: "share"; title: string; rows: readonly { label: string; parts: readonly { name: string; value: number }[] }[]; caption?: string }
     | { type: "cards"; title: string; items: readonly { tag?: string; title: string; note: string }[]; caption?: string }
     /** 프로젝트 전용 그림 (case-visuals.tsx에서 name으로 고름) */
-    | { type: "figure"; title: string; name: "meletiFrames" | "meletiOcclusion"; caption?: string };
+    | { type: "figure"; title: string; name: "meletiFrames" | "meletiOcclusion" | "sseTimeline" | "cursorShare"; caption?: string };
 
 export interface CaseStory {
     title: string;
     /** 제목 위 구분 이름. 없으면 "문제 해결" */
     kind?: string;
-    /** 값이 있으면 제목 오른쪽과 첫 그림 오른쪽에 3D 요소 자리를 확보 (값은 자리 이름) */
+    /** 본문 두 묶음의 이름. 없으면 "문제", "해결" */
+    labels?: readonly [string, string];
+    /** 값이 있으면 제목과 본문 오른쪽에 3D 요소 자리를 확보하고 그림은 그 아래에 나란히 둠 (값은 자리 이름) */
     slot?: string;
-    /** 이 과정에서 나온 수치. "A → B" 꼴이면 B를 크게 보여줌 */
-    metrics?: readonly { value: string; label: string; note?: string }[];
+    /** 이 과정에서 나온 수치. "A → B" 꼴이면 B를 크게 보여줌.
+        label은 처음 보는 사람도 무엇을 어떻게 개선했는지 알 수 있게 쓰고, 같은 수치와 근거를 problem이나 solution에 반드시 다시 적음 */
+    metrics?: readonly { value: string; label: string }[];
     problem: readonly Rich[];
     solution: readonly Rich[];
     visuals: readonly CaseVisual[];
 }
 
+/** 메인 역할이 여러 개인 프로젝트에서 맡은 일을 역할별로 나눈 묶음 */
+export interface DutyGroup {
+    role: string;
+    items: readonly Rich[];
+}
+
 export interface CaseDetail {
-    duties: readonly Rich[];
+    /** 맡은 파트와 쓴 기술, 구현한 기능만 적음. 성과와 의사결정은 stories에 적음.
+        메인 역할이 하나면 문장 목록, 여러 개면 역할별 묶음 */
+    duties: readonly Rich[] | readonly DutyGroup[];
     stories: readonly CaseStory[];
     lesson: string;
     architecture?: CaseVisual;
@@ -42,98 +55,138 @@ export interface CaseDetail {
 
 export type MainProjectId = Exclude<StudioProjectId, "lumos" | "millivie" | "traveldamoa">;
 
-export const mainProjectIds: readonly MainProjectId[] = ["devlink", "onmaum", "milliulsan", "meleti", "bbangbeomdae", "gordi", "elephantB2B"];
+export const mainProjectIds: readonly MainProjectId[] = ["devlink", "onmaum", "meleti", "milliulsan", "bbangbeomdae", "gordi", "elephantB2B"];
 
 export const caseDetails: Record<MainProjectId, CaseDetail> = {
     devlink: {
         duties: [
-            "**팀·Agent 관리 화면과 작업 대화 구현** 이전 대화를 읽을 때는 스크롤 위치를 유지하고 새 메시지를 읽는 중에는 하단을 따라갑니다.",
-            "**사용자 세션과 Agent 토큰 분리** 서버는 브라우저에 이벤트를 보내기 전에 팀 멤버십을 확인합니다.",
-            "**한영 UI 전환과 GitHub Issue·PR 양식 구성** 3D 팀 공간에는 실제 Agent 접속·작업 상태를 연결했습니다.",
-            "**작업 생성과 Agent 삭제 경합을 외래키 2개로 차단** 두 실행 순서에서 API 응답과 DB 상태를 확인하는 회귀 케이스 4개를 작성했습니다.",
-        ],
-        stories: [
             {
-                title: "Agent Chat 목록 로딩이 느린 문제를 최근 작업부터 필요한 만큼만 불러와 로딩 속도 개선",
-                metrics: [
-                    { value: "5.7초 → 62ms", label: "초기 작업 목록 API 완료 시간", note: "테스트용 작업 2만 건 기준" },
-                    { value: "200회 → 4회", label: "첫 화면 조회에 필요한 요청 수" },
-                    { value: "7.3MB → 31.7KB", label: "초기 응답 데이터 크기" },
-                ],
-                problem: [
-                    "Agent 간 대화가 쌓일수록 **대화 기록 조회 API의 속도 저하**",
-                    "미확인 내용이 있는 Chat을 상단에 표시하자는 요구사항으로 **최근 이력 기준 정렬**이 필요해짐",
-                    "최근 변경된 대화를 상단에 표시하기 위해 **모든 작업을 불러와 프론트엔드에서 정렬**",
-                ],
-                solution: [
-                    "새 메시지가 오거나 작업 상태가 바뀔 때 **최근 변경 시각을 작업 데이터에 직접 저장**",
-                    "PostgreSQL에 팀 및 상태별 조회 인덱스 추가",
-                    "서버에서 최근 변경 시각 기준으로 정렬해 **최신순 처음 30건만** 응답",
-                    "추가 로딩에도 정렬된 상태로 다음 30건 응답",
-                    "화면 복귀나 SSE 재연결 시 **변경된 작업만** 재조회",
-                ],
-                visuals: [
-                    {
-                        type: "table",
-                        title: "개선 전후 비교",
-                        head: ["비교 항목", "개선 전", "개선 후"],
-                        rows: [
-                            ["첫 화면 조회", "모든 작업을 순차 조회한 뒤 FE에서 정렬", "서버에서 정렬 후 첫 30건만 조회"],
-                            ["화면 복귀, SSE 재연결 시", "전체 작업 재조회", "변경된 작업만 조회"],
-                            ["초기 API 요청 완료 시간", "5.7초", "62ms"],
-                            ["초기 요청 수", "200회", "4회"],
-                            ["초기 응답 데이터 크기", "7.3MB", "31.7KB"],
-                        ],
-                    },
+                role: "프론트엔드",
+                items: [
+                    "**3D 팀 스페이스** 팀 현황을 한눈에 파악할 수 있도록 Agent의 접속과 작업 상태를 보여주는 3D 공간을 Three.js로 구현했습니다.",
+                    "**실시간 협업 대시보드** 작업 진행 상황, Agent Chat, 팀과 Agent 관리 기능을 React와 TanStack Query로 구현했습니다.",
                 ],
             },
             {
-                title: "실시간 연결이 끊겨도 대화와 작업 상태를 최신으로 복구",
+                role: "백엔드",
+                items: [
+                    "**인증과 인가** Spring Boot로 사용자 로그인과 Agent 토큰 인증, 팀 소속에 따른 권한 확인을 구현했습니다.",
+                    "**팀 관리 API** 팀 생성, 초대, 참여와 Agent 등록 API를 구현했습니다.",
+                    "**실시간 동기화** 작업과 대화의 변경을 대시보드에 전달하는 SSE 기능을 서버와 클라이언트 모두 구현했습니다.",
+                ],
+            },
+        ],
+        stories: [
+            {
+                kind: "의사결정 1",
+                title: "대시보드 사용자와 AI Agent의 인증을 분리",
+                labels: ["이유", "구현과 감수한 점"],
                 problem: [
-                    "연결이 끊긴 동안의 변경을 놓치면 **대화와 작업 목록에 이전 상태가 남음**",
-                    "SSE는 놓친 이벤트를 다시 보내 줄 기록을 갖고 있지 않음",
-                    "커밋 전에 이벤트를 보내면 **롤백된 변경이 화면에 반영**될 수 있음",
-                    "전송 시 권한을 확인하지 않으면 팀 외부로 이벤트가 노출될 수 있음",
+                    "사용자가 웹 대시보드에서 로그아웃해도 **Agent의 작업은 유지**되어야 함",
+                    "한 가지 인증으로 관리하면 **사용자 세션 만료가 Agent 작업 중단**으로 이어짐",
                 ],
                 solution: [
-                    "서버는 **DB 트랜잭션 커밋 이후에만** 발행하고 전송 시점에 팀 멤버십 검증",
-                    "heartbeat와 사용자별 연결 상한 적용 및 로그아웃과 세션 만료 시 연결 정리",
-                    "클라이언트는 최초 연결과 재연결 시 **REST로 최신 상태 재조회**",
-                    "SSE 연결에 실패하면 **폴링으로 전환**해 화면 갱신 유지",
-                    "수신한 변경을 TanStack Query 캐시에 반영하고 이벤트 순번으로 중복 처리",
-                    "세션과 팀 권한 및 커밋/롤백 **통합 테스트**와 프론트 실시간 상태 처리 테스트 작성",
+                    "대시보드 사용자는 **서버 Session**으로 Agent는 **Bearer Token**으로 인증",
+                    "토큰은 **원문 대신 해시로 저장**하고 재발급하면 기존 토큰과 연결을 함께 정리",
+                    "인증 경로가 둘로 늘어 권한 검사도 각각 관리해야 함",
                 ],
                 visuals: [
                     {
                         type: "flow",
-                        title: "이벤트 전달과 복구 흐름",
+                        title: "사용자와 Agent의 인증 비교",
                         lanes: [
                             {
-                                label: "정상 연결",
+                                label: "대시보드 사용자",
                                 steps: [
-                                    { title: "서버", note: "커밋 이후에만 이벤트 발행" },
-                                    { title: "SSE 전송", note: "팀 권한 확인 후 전달" },
-                                    { title: "웹 화면", note: "TanStack Query 캐시에 반영" },
+                                    { title: "브라우저", note: "웹 대시보드에 로그인" },
+                                    { title: "서버 Session", note: "로그인한 동안 유지" },
+                                    { title: "권한 확인", note: "팀 소속" },
                                 ],
                             },
                             {
-                                label: "연결 복구",
+                                label: "Agent",
                                 tone: "after",
                                 steps: [
-                                    { title: "연결 끊김", note: "끊긴 동안의 이벤트 누락" },
-                                    { title: "재연결", note: "REST로 최신 상태 재조회" },
-                                    { title: "연결 실패 시", note: "주기 조회(폴링)로 전환" },
+                                    { title: "AI 코딩 도구", note: "각 개발자의 로컬 환경" },
+                                    { title: "Bearer Token", note: "사용자 로그인 여부와 무관" },
+                                    { title: "권한 확인", note: "팀 소속과 Agent 소유권" },
                                 ],
                             },
                         ],
                     },
                 ],
             },
+            {
+                kind: "의사결정 2",
+                title: "폴링 대신 SSE로 실시간 갱신",
+                labels: ["이유", "구현과 감수한 점"],
+                problem: [
+                    "폴링은 **변경된 내용이 없어도 요청이 계속 발생**",
+                    "서버에서 브라우저로만 전달하면 되는 데이터라 **SSE로 충분**",
+                ],
+                solution: [
+                    "**DB에 저장이 완료된 변경만** 팀 소속을 확인한 뒤 전송",
+                    "이미 받은 이벤트는 번호로 구분해 무시하고 놓친 변경은 재연결 후 다시 조회",
+                    "로그아웃하거나 권한이 바뀌면 해당 사용자의 연결을 정리",
+                    "**폴링이 하던 세션 유지 역할이 사라져** 30분 뒤 로그아웃되는 문제 발생",
+                ],
+                visuals: [
+                    {
+                        type: "table",
+                        title: "폴링과 SSE 비교",
+                        head: ["비교 항목", "폴링 방식", "SSE 방식"],
+                        rows: [
+                            ["갱신 시점", "5~30초마다", "변경이 저장된 직후"],
+                            ["변경이 없을 때", "목록 요청 계속 발생", "목록 요청 없음"],
+                            ["연결이 끊기면", "다음 주기에 다시 조회", "재연결 후 REST로 다시 조회"],
+                            ["연결에 실패하면", "해당 없음", "폴링 방식으로 전환"],
+                        ],
+                    },
+                ],
+            },
+            {
+                title: "SSE 전환 후 대시보드를 켜 두면 30분 뒤 로그아웃되는 문제 해결",
+                metrics: [
+                    { value: "98명 → 0명", label: "SSE 재연결 간격을 줄여 해결한 비정상 로그아웃 (가상 사용자 100명 테스트)" },
+                ],
+                problem: [
+                    "자동 로그인을 선택하지 않은 사용자가 **대시보드를 켜 두기만 하면 30분 뒤 로그아웃**",
+                    "기존 폴링 요청이 데이터 갱신과 함께 **세션 만료 시간도 연장하고 있었음**",
+                    "SSE는 처음 연결할 때만 세션이 연장되고 이후 데이터 전송은 영향을 주지 않음",
+                    "SSE 연결과 세션이 같은 30분에 끝나 **재연결 요청이 401로 실패**",
+                ],
+                solution: [
+                    "**SSE 연결 시간을 세션 만료 시간의 절반으로 줄여** 만료 전에 재연결",
+                    "프론트엔드 수정 없이 SSE 재연결에 사용하는 REST 요청을 그대로 활용",
+                    "사용자당 재연결이 시간당 2회에서 4회로 늘어나는 비용을 감수",
+                    "가상 사용자 100명이 30분 넘게 대시보드를 켜 둔 상황을 재현해 **로그아웃 98명 → 0명** 확인",
+                ],
+                visuals: [
+                    {
+                        type: "figure",
+                        name: "sseTimeline",
+                        title: "SSE 연결 시간과 세션 만료 시점 비교",
+                    },
+                    {
+                        type: "table",
+                        title: "해결 방법 비교",
+                        head: ["방법", "판단"],
+                        selected: 3,
+                        rows: [
+                            ["세션 유지 요청 추가", "별도 요청이 계속 필요하고 비활성 탭에서는 늦어질 수 있음"],
+                            ["Spring Session 도입", "라이브러리와 세션 저장소까지 바꿔야 해 변경 범위가 큼"],
+                            ["세션 만료 시간 연장", "브라우저를 닫은 사용자도 로그인 상태가 오래 유지됨"],
+                            ["SSE 연결 시간 단축", "서버 코드만 수정하고 기존 재연결 기능을 그대로 활용"],
+                        ],
+                    },
+                ],
+            },
         ],
-        lesson: "주기 조회가 세션 유지 역할도 하고 있었듯 기능을 바꿀 때는 기존 기능의 부수적인 역할까지 확인해야 했습니다.",
+        lesson: "폴링이 세션 유지 역할도 하고 있었듯 기능을 바꿀 때는 기존 기능이 함께 하던 역할까지 확인해야 했습니다.",
         architecture: {
             type: "flow",
             title: "DevLink 아키텍처",
+            look: "line",
             lanes: [
                 {
                     label: "사용자 화면",
@@ -156,17 +209,33 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
     },
     onmaum: {
         duties: [
-            "**팀장으로 기획·일정 관리·최종 발표 수행** Jira의 계획과 실제 진행을 매주 비교하고 지연 원인을 팀원과 확인해 일정을 조정했습니다.",
-            "**외출 설정 흐름 단순화** 시간을 고르면 바로 요청하고 처리 중에는 추가 입력을 막은 뒤 서버 상태를 다시 읽어 완료를 안내합니다.",
-            "**SSE와 Web Push로 상태 전달** 담당자 화면은 SSE로 최신 상태를 받고 대상자는 Web Push에서 안부 요청을 확인하고 응답합니다.",
-            "**학습 데이터 전처리와 분산 처리** 모델 담당자가 확인한 1Hz 기준에 맞춰 원본 전력 데이터를 집계하고 결측·품질 정보를 보존했습니다.",
+            {
+                role: "팀장",
+                items: [
+                    "**프로젝트 관리와 발표** 기획에 참여하고 Jira로 일정과 업무를 관리했으며 최종 발표를 맡았습니다.",
+                ],
+            },
+            {
+                role: "프론트엔드",
+                items: [
+                    "**대상자용 외출·귀가 화면** 외출 시간을 설정하고 귀가를 알리는 기능을 React와 TanStack Query로 구현했습니다.",
+                    "**담당자 대시보드** 대상자의 상태 변화를 SSE로 받아 실시간으로 보여줍니다.",
+                    "**안부 확인 알림** Web Push로 안부를 묻고 대상자가 응답하는 기능을 구현했습니다.",
+                ],
+            },
+            {
+                role: "데이터",
+                items: [
+                    "**전력 데이터 전처리** AI 모델 학습에 쓸 전력 데이터를 Python과 PyArrow로 정제하고 집계했습니다.",
+                    "**분산 처리 환경** 노트북 5대를 연결해 HDFS 저장소와 Spark 처리 환경을 구성했습니다.",
+                ],
+            },
         ],
         stories: [
             {
                 title: "6.22TB 전력 데이터를 저장공간 500GB 이하 노트북에서 처리",
                 metrics: [
-                    { value: "6.22TB → 36.60GB", label: "학습용 전력 데이터 용량", note: "약 99.4% 감소" },
-                    { value: "오류 0건", label: "Spark 전수 검증 결과", note: "약 28억 행 전수 검증" },
+                    { value: "6.22TB → 36.60GB", label: "노트북에 다 담을 수 없던 전력 데이터를 AI 학습에 필요한 만큼만 추려 줄인 용량" },
                 ],
                 problem: [
                     "분할 압축 원본 약 559GB가 압축을 풀면 **약 6.22TB**까지 증가",
@@ -179,7 +248,8 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
                     "압축 파일 전체를 풀지 않고 필요한 파일을 순차적으로 읽는 **스트리밍 처리** 적용",
                     "PyArrow 배치 처리와 16개 프로세스 병렬화 및 내부 스레드 수 제한으로 자원 경합 완화",
                     "학습에 필요한 해상도에 맞춰 **30Hz를 1Hz로 집계**하고 결측은 채우지 않고 NULL로 유지",
-                    "날짜별 소규모 파일을 채널별로 병합해 Parquet으로 저장",
+                    "날짜별 소규모 파일을 채널별 Parquet으로 병합해 **6.22TB → 36.60GB**로 축소",
+                    "줄인 데이터 약 28억 행을 Spark로 모두 검사해 남은 오류가 없음을 확인",
                 ],
                 visuals: [
                     {
@@ -223,7 +293,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
             {
                 title: "분산 처리 도입 후 느려진 변환 작업을 단일 장치 대비 32.3% 단축",
                 metrics: [
-                    { value: "164분 → 111분", label: "Silver → Gold 변환 시간", note: "단일 장치 대비 약 32.3% 단축" },
+                    { value: "164분 → 111분", label: "노트북 5대가 작업을 고르게 나눠 처리하도록 바꿔 단축한 학습 데이터 변환 시간" },
                 ],
                 problem: [
                     "단일 장치에서 164분 걸리던 변환이 분산 환경에서 **169분으로 증가**",
@@ -235,6 +305,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
                     "지연이 발생한 노드의 CPU와 디스크 및 네트워크 지표를 비교해 주소 설정과 통신 문제 수정",
                     "작업이 여러 노드에서 처리되도록 실행 구조를 조정해 **169분 → 130분**",
                     "각 노트북의 자원 사용량을 높이도록 처리 조건을 조정해 **130분 → 111분**",
+                    "결과적으로 단일 장치에서 걸리던 시간을 **164분 → 111분**으로 약 32.3% 단축",
                 ],
                 visuals: [
                     {
@@ -276,7 +347,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
                     "현재 상태에 따라 '외출하기' 또는 '집에 돌아왔어요' 버튼만 표시",
                     "처리 중에는 안내 문구를 표시하고 버튼 비활성화",
                     "요청 성공 후 **서버 상태를 다시 조회한 뒤** 완료 안내",
-                    "주요 버튼 높이 최소 약 64px 및 시간 선택 버튼 최소 약 112px 적용",
+                    "고령층 사용자가 누르기 쉽도록 버튼 크기를 충분히 확보",
                 ],
                 visuals: [
                     {
@@ -312,6 +383,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
         architecture: {
             type: "flow",
             title: "On:마음 아키텍처",
+            look: "line",
             lanes: [
                 {
                     label: "서비스",
@@ -335,16 +407,27 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
     },
     milliulsan: {
         duties: [
-            "**모듈형 대시보드 구성** 공통 카드와 그리드를 여러 기능에 재사용해 사용자가 필요한 정보 모듈을 고릅니다.",
-            "**병원 탐색 화면 구현** 지역과 검색어를 기준으로 병원을 찾습니다.",
-            "**BFF 서버 구현과 배포** 클라이언트(Vercel)와 Express 서버(AWS EC2)를 직접 배포해 운영했습니다.",
+            {
+                role: "프론트엔드",
+                items: [
+                    "**모듈형 홈 화면** 날씨, 병원, 축제 등 원하는 정보 모듈을 골라 배치하는 대시보드를 React와 Recoil로 구현했습니다.",
+                    "**병원 탐색** 지역과 검색어로 울산의 병원을 찾는 기능을 구현했습니다.",
+                ],
+            },
+            {
+                role: "백엔드",
+                items: [
+                    "**BFF 서버** 외부 API 데이터를 화면에 필요한 형태로 가공하는 Express 서버를 만들고 AWS EC2에 배포했습니다.",
+                    "**날씨 데이터 수집** cron으로 날씨 예보를 주기적으로 받아 저장하고 제공하는 기능을 구현했습니다.",
+                ],
+            },
         ],
         stories: [
             {
                 title: "화면 밖 모듈의 렌더링을 미루자 시계 바늘이 12시에서 시작하던 문제",
                 problem: [
-                    "스크롤로 시계 모듈에 처음 들어오거나 다시 들어올 때 **시침과 분침이 12시 방향에서 시작**",
                     "useInView로 화면 밖 모듈의 내부 콘텐츠를 생성하지 않도록 최적화한 상태",
+                    "스크롤로 시계 모듈에 처음 들어오거나 다시 들어올 때 **시침과 분침이 12시 방향에서 시작**",
                     "초기화 로직이 실행되는 시점에는 **시계의 DOM이 없고** DOM이 생성되어도 초기화가 다시 실행되지 않음",
                 ],
                 solution: [
@@ -383,7 +466,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
             {
                 title: "요청마다 호출하던 날씨 예보 API를 주기 수집과 파일 캐싱으로 전환",
                 metrics: [
-                    { value: "요청마다 → 3시간마다 1회", label: "외부 API 호출 시점" },
+                    { value: "요청마다 → 3시간마다 1회", label: "날씨 예보를 서버에 미리 저장해 두고 줄인 외부 API 호출" },
                 ],
                 problem: [
                     "날씨 예보를 **사용자 요청마다 외부 API에서 다시** 가져옴",
@@ -391,7 +474,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
                     "갱신 주기가 정해진 데이터인데 **호출 횟수가 요청 수에 묶인 구조**",
                 ],
                 solution: [
-                    "BFF 서버에서 **cron으로 3시간마다** 날씨 예보 데이터 수집",
+                    "사용자 요청마다 부르던 외부 API를 BFF 서버의 cron으로 **3시간마다 1회**만 호출",
                     "화면에 필요한 항목만 가공해 **JSON 파일로 저장**",
                     "프론트엔드 요청에는 저장된 데이터 제공",
                     "외부 API 호출을 사용자 요청 수와 분리해 반복 호출 부담 감소",
@@ -439,6 +522,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
         architecture: {
             type: "flow",
             title: "MilliUlsan 아키텍처",
+            look: "line",
             lanes: [
                 {
                     label: "요청 흐름",
@@ -461,66 +545,93 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
     },
     meleti: {
         duties: [
-            "**3D 도서 뷰어와 책장 구현** 책의 판형과 두께를 3D로 둘러보고 서재의 책을 책장에 꽂아 비교합니다.",
-            "**페이지별 렌더링 방식 결정** 도서 상세는 서버에서 렌더링하고 신간·베스트셀러 화면은 한 시간 단위로 재생성합니다.",
-            "**기획부터 배포까지 1인 개발** 3D 뷰어 성능 개선 과정을 개발 블로그에 기록했습니다.",
+            "**3D 도서 뷰어와 책장** 책의 크기와 두께를 3D로 살펴보고 서재의 책을 책장에 꽂아 비교하는 기능을 Three.js로 구현했습니다.",
+            "**도서 탐색과 독서 기록** 도서 검색, 상세 페이지, 독서 현황 기록을 Next.js와 TanStack Query로 구현했습니다.",
+            "**로그인과 글귀 커뮤니티** 서버 세션 로그인과 인상 깊은 글귀를 공유하는 기능을 Firebase Firestore와 연동해 구현했습니다.",
         ],
         stories: [
             {
                 title: "60권 책장 진입 시 화면이 멈추는 문제를 이미지 업로드 분산으로 개선",
                 metrics: [
-                    { value: "723ms → 27ms", label: "책장 진입 시 가장 긴 프레임", note: "60권 책장 기준" },
-                    { value: "240장 → 131장", label: "책장 진입 시 이미지 업로드", note: "가려진 면은 불러오지 않음" },
-                    { value: "240장 → 최대 3장", label: "한 프레임에 올리는 이미지", note: "프레임별로 나눠 업로드" },
+                    { value: "723ms → 27ms", label: "책 60권이 꽂힌 책장을 열 때 화면이 멈추던 시간" },
+                    { value: "240장 → 131장", label: "옆 책에 가려 보이지 않는 면을 빼고 줄인 책 이미지" },
                 ],
                 slot: "meleti-shelf",
                 problem: [
-                    "**60권 책장으로 전환할 때 화면이 약 0.7초 멈춤**",
+                    "60권 책장으로 전환할 때 **723ms(약 0.7초) 동안 화면 멈춤 현상** 발생",
                     "8권 책장에서는 드러나지 않던 문제",
-                    "프레임 단위로 계측해 보니 **이미지 240장을 한 프레임에 GPU로 올리는 작업**이 멈춤의 대부분",
-                    "책 사이에 끼어 보이지 않는 면까지 모두 불러오고 그리고 있었음",
+                    "프레임 단위로 측정해 보니 **이미지 240장을 한 프레임에 GPU로 올리는 작업**이 멈춤 현상의 주 원인",
+                    "책 사이에 끼어 보이지 않는 면까지 모두 불러와 그리고 있었음",
                 ],
                 solution: [
                     "이웃한 책과 높이 및 폭을 비교해 **가려진 면을 빠르게 판정**",
-                    "가려진 면은 **이미지 로드와 렌더링을 모두 생략**",
-                    "남은 이미지 업로드에 **프레임당 상한**을 두고 여러 프레임에 분산",
+                    "가려진 면은 이미지 로드와 렌더링을 모두 생략해 **올릴 이미지를 240장 → 131장**으로 축소",
+                    "남은 이미지는 **한 프레임에 최대 3장**씩 나눠 올려 멈춤 현상을 **723ms → 27ms**로 단축",
                     "업로드 순서에 맞춰 책이 **한 권씩 꽂히는 연출**을 넣어 체감 로딩 시간 감소",
                 ],
                 visuals: [
                     {
                         type: "figure",
-                        name: "meletiFrames",
-                        title: "책장에 들어갈 때의 프레임 흐름",
+                        name: "meletiOcclusion",
+                        title: "① 이웃한 책과 크기를 비교해 가려진 면 판정",
                     },
                     {
                         type: "figure",
-                        name: "meletiOcclusion",
-                        title: "이웃한 책과 크기를 비교해 가려진 면 판정",
-                        caption: "60권 책장 진입 시 · PC 개발 모드에서 측정",
+                        name: "meletiFrames",
+                        title: "② 이미지 업로드를 프레임별로 나눠 멈춤 현상 제거",
                     },
                 ],
             },
             {
-                kind: "기술 선택",
-                title: "다양한 렌더링 전략을 활용하기 위해 Next.js 활용",
+                kind: "의사결정 1",
+                title: "JWT 대신 서버 세션으로 전환",
+                labels: ["이유", "구현과 감수한 점"],
                 problem: [
-                    "검색 엔진이 각 도서의 내용을 읽을 수 있어야 했고 동시에 **브라우저 상호작용이 많은 기능**이 필요",
-                    "한 가지 렌더링 방식으로는 검색 노출과 초기 표시 속도 및 상호작용을 함께 만족하기 어려움",
+                    "Access Token과 Refresh Token을 함께 관리하는 비용이 **서비스 규모에 비해 큼**",
+                    "토큰 재발급과 재시도 로직이 **API 요청 코드마다 반복**됨",
+                    "메모리에 둔 토큰은 새로고침하면 사라지고 서버 컴포넌트에서 읽을 수 없음",
+                    "로그아웃해도 이미 발급한 토큰을 **서버에서 무효화할 수 없음**",
                 ],
                 solution: [
-                    "데이터가 바뀌는 주기와 상호작용 특성을 기준으로 **페이지마다 렌더링 방식 결정**",
-                    "본문과 데이터 조회는 Server Component로 조작 영역은 Client Component로 분리",
-                    "도서 상세에 **JSON-LD 구조화 데이터와 도서별 동적 메타데이터** 및 Open Graph 제공",
+                    "로그인할 때 서버가 만든 무작위 문자열을 **httpOnly 쿠키**에 담고 7일 뒤 만료",
+                    "DB에는 **원문 대신 해시를 저장**해 유출되어도 바로 사용할 수 없도록 처리",
+                    "요청마다 세션을 조회하는 비용을 감수하고 **인증 흐름을 단순하게 유지**",
+                ],
+                visuals: [
+                    {
+                        type: "table",
+                        title: "JWT와 서버 세션 비교",
+                        head: ["비교 항목", "JWT", "서버 세션"],
+                        rows: [
+                            ["브라우저 보관", "Redux와 쿠키에 토큰 2개", "httpOnly 쿠키 1개"],
+                            ["만료 처리", "재발급 API와 재시도 로직", "401이면 로그인으로 이동"],
+                            ["로그아웃", "쿠키만 삭제", "서버의 세션도 삭제"],
+                        ],
+                    },
+                ],
+            },
+            {
+                kind: "의사결정 2",
+                title: "페이지마다 다른 렌더링 방식을 쓰기 위해 Next.js 선택",
+                labels: ["이유", "구현과 감수한 점"],
+                problem: [
+                    "같은 목록을 보여주는 메인, 검색에 노출할 도서 상세, 조작이 많은 3D 뷰어에 **서로 다른 렌더링 방식이 필요**",
+                    "React만으로도 가능하지만 **서버 렌더링과 페이지 재생성을 직접 구성**해야 함",
+                    "Next.js는 **한 프로젝트 안에서 페이지마다 방식을 골라** 적용할 수 있음",
+                ],
+                solution: [
+                    "도서 상세는 책마다 다른 제목과 소개를 **메타데이터까지 서버에서 완성**해 전달",
+                    "도서 정보도 하루 동안 저장해 **같은 책의 외부 API 요청을 줄임**",
+                    "베스트셀러와 신간의 변경은 최대 하루 늦게 반영될 수 있음",
                 ],
                 visuals: [
                     {
                         type: "cards",
                         title: "페이지별 렌더링 방식",
                         items: [
-                            { tag: "ISR", title: "랜딩 페이지", note: "베스트셀러·신간은 일정 주기로만 바뀌는 데이터 · 1시간 주기로 재검증" },
-                            { tag: "SSR", title: "도서 상세 페이지", note: "검색 엔진이 초기 HTML에서 읽도록 JSON-LD · 동적 메타데이터 · Open Graph 제공" },
-                            { tag: "Client Component", title: "3D 도서 뷰어", note: "Three.js 캔버스와 회전 조작은 브라우저에서 처리" },
-                            { tag: "Client Component", title: "도서 검색 · 기록 입력", note: "검색어 입력과 독서 기록 작성처럼 입력이 중심인 영역" },
+                            { tag: "ISR (하루 주기)", title: "메인", note: "베스트셀러와 신간이 자주 바뀌지 않음" },
+                            { tag: "서버 렌더링", title: "도서 상세", note: "검색엔진이 도서 내용을 바로 읽어야 함" },
+                            { tag: "Client Component", title: "3D 뷰어", note: "회전과 렌더링을 브라우저에서 처리" },
                         ],
                     },
                 ],
@@ -530,17 +641,15 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
     },
     bbangbeomdae: {
         duties: [
-            "**영역별 독립 렌더링** 빵집 상세 화면이 API 응답을 받은 영역부터 콘텐츠를 표시합니다.",
-            "**폰트와 이미지 로딩 조정** 한글 폰트를 유니코드 범위별로 나누고 리뷰·추천 이미지는 필요한 시점에 불러옵니다.",
-            "**MSW 모킹 환경 구성** 같은 요청을 실제 서버와 비교하고 인증·서버 오류에 따른 화면도 확인했습니다.",
+            "**빵집 상세 페이지** 빵집 정보, 리뷰, 추천 여행지를 보여주는 페이지를 React와 TanStack Query로 개발하고 로딩 성능 개선을 맡았습니다.",
+            "**MSW 모킹 환경** 서버 없이 정상 응답과 오류 응답을 확인할 수 있는 개발 환경을 구성했습니다.",
         ],
         stories: [
             {
                 title: "세 API가 모두 끝나야 보이던 상세 페이지의 로딩 개선",
                 metrics: [
-                    { value: "2.8초 → 2.1초", label: "상세 페이지 LCP", note: "같은 상세 페이지를 Lighthouse로 측정" },
-                    { value: "83점 → 89점", label: "Lighthouse 성능 점수" },
-                    { value: "약 37% 감소", label: "전체 네트워크 전송량", note: "폰트 전송량은 약 68% 감소" },
+                    { value: "2.8초 → 2.1초", label: "로딩 방식을 바꿔 앞당긴 상세 페이지의 주요 콘텐츠 표시 시간 (LCP)" },
+                    { value: "약 37% 감소", label: "한글 폰트를 필요한 글자 범위만 받도록 나눠 줄인 페이지 전송량" },
                 ],
                 problem: [
                     "상세 페이지가 **세 API의 응답이 모두 준비된 뒤에야** 표시",
@@ -551,7 +660,8 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
                     "병렬로 요청한 API의 응답에 따라 **영역별로 독립 렌더링**하도록 변경",
                     "컴포넌트별 스켈레톤을 적용해 준비된 영역부터 표시",
                     "대표 이미지를 제외한 리뷰와 추천 이미지에 **lazy loading** 적용",
-                    "폰트에 **유니코드 범위별 서브셋팅**을 적용해 폰트 전송량 약 68% 감소",
+                    "폰트에 **유니코드 범위별 서브셋팅**을 적용해 폰트 전송량 약 68%, **전체 전송량 약 37% 감소**",
+                    "같은 상세 페이지를 Lighthouse로 측정해 **LCP 2.8초 → 2.1초** 확인",
                 ],
                 visuals: [
                     {
@@ -630,9 +740,9 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
     },
     gordi: {
         duties: [
-            "**공동 티어메이커의 커서 공유 구현** 의상 순위를 함께 정하는 화면에서 참여자의 커서를 공유합니다.",
-            "**요소 기준 위치 전송** 커서가 놓인 요소와 요소 안의 상대 위치를 보내고 수신 쪽에서 화면 좌표를 다시 계산합니다.",
-            "**팀이 만든 AI 기능의 화면 연동** 가상 피팅 패널과 추천 결과 대기 스켈레톤을 구현했습니다.",
+            "**공동 티어메이커** 참여자들이 상품을 옮기며 함께 의상 순위를 정하는 보드를 React로 구현했습니다.",
+            "**실시간 커서 공유** 다른 참여자가 가리키는 위치를 보여주는 기능을 WebSocket(STOMP)으로 구현했습니다.",
+            "**AI 기능 화면 연동** 가상 피팅 옵션을 입력하는 패널과 추천 결과를 기다리는 동안의 로딩 화면을 구현했습니다.",
         ],
         stories: [
             {
@@ -650,30 +760,9 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
                 ],
                 visuals: [
                     {
-                        type: "flow",
+                        type: "figure",
+                        name: "cursorShare",
                         title: "커서 위치를 전달하는 방식",
-                        lanes: [
-                            {
-                                label: "화면 좌표로 공유",
-                                tone: "before",
-                                steps: [
-                                    { title: "보내는 화면" },
-                                    { title: "전달하는 값", note: "x: 412px · y: 96px" },
-                                    { title: "받는 화면" },
-                                ],
-                                outcome: "다른 상품을 가리킴",
-                            },
-                            {
-                                label: "요소 기준 위치로 공유",
-                                tone: "after",
-                                steps: [
-                                    { title: "보내는 화면" },
-                                    { title: "전달하는 값", note: "상품 2 · 가로 60% · 세로 40%" },
-                                    { title: "받는 화면" },
-                                ],
-                                outcome: "같은 상품의 같은 위치를 가리킴",
-                            },
-                        ],
                     },
                 ],
             },
@@ -682,6 +771,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
         architecture: {
             type: "flow",
             title: "Gordi 실시간 협업 아키텍처",
+            look: "line",
             lanes: [
                 {
                     label: "커서 공유",
@@ -696,10 +786,9 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
     },
     elephantB2B: {
         duties: [
-            "**담당자 면담과 요구사항 분석 참여** 자료를 보관하고 취합하는 방식과 제안을 준비하는 과정을 묻고 반복되는 업무를 정리했습니다.",
-            "**자료 검색·조회 화면 개발** 팀이 AI로 정리해 Google Sheets에 저장한 연혁, 사업, 협업 이력을 웹에서 찾아볼 수 있게 했습니다.",
-            "**UI 일관성 개선 주도** 성격이 다른 기업 정보를 같은 방식으로 보여주도록 화면을 정리했습니다.",
-            "**MVP 피드백 반영** 동작하는 화면을 기업 담당자에게 보여주고 받은 의견을 다음 버전의 기능과 화면에 반영했습니다.",
+            "**요구사항 분석** 팀장으로 기업 담당자 면담에 참여해 자료 관리와 제안 준비 과정을 정리했습니다.",
+            "**자료 검색과 조회 화면** Google Sheets에 저장된 연혁, 사업, 협업 이력을 찾아보는 웹 화면을 Google Apps Script와 연동해 구현했습니다.",
+            "**UI 설계와 개선** 성격이 다른 기업 정보를 같은 형식으로 보여주는 화면 구성을 맡았습니다.",
         ],
         stories: [
             {
@@ -735,8 +824,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
             {
                 title: "여러 직원에게 흩어진 협업 이력과 사업 자료를 한 화면에서 검색",
                 metrics: [
-                    { value: "약 90% 단축", label: "자료 정리 시간", note: "기업 담당자 피드백 기준" },
-                    { value: "내부 실사용", label: "프로젝트 종료 이후" },
+                    { value: "약 90% 단축", label: "직원마다 흩어져 있던 자료를 한곳에서 검색하게 해 줄인 자료 정리 시간" },
                 ],
                 problem: [
                     "제안을 준비할 때마다 **이력과 사업 자료를 여러 직원에게 요청해** 모아야 함",
@@ -749,6 +837,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
                     "담당한 화면에서 저장된 자료를 읽어 **검색하고 조회할 수 있게 구현**",
                     "서로 다른 정보를 일관된 방식으로 표시해 필요한 자료를 빠르게 확인",
                     "담당자 의견을 다음 버전의 화면과 기능에 반영",
+                    "기업 담당자에게 **자료 정리 시간이 약 90% 단축**됐다는 피드백을 받았고 프로젝트 종료 후에도 내부에서 사용",
                 ],
                 visuals: [
                     {
@@ -782,6 +871,7 @@ export const caseDetails: Record<MainProjectId, CaseDetail> = {
         architecture: {
             type: "flow",
             title: "코끼리공장 서비스 흐름",
+            look: "line",
             lanes: [
                 {
                     label: "기업 내부 직원",

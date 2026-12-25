@@ -10,7 +10,7 @@ import styles from "./project-index.module.css";
 
 type Role = "FrontEnd" | "BackEnd" | "AI 연동" | "Data";
 
-const featuredIds: readonly StudioProjectId[] = ["devlink", "onmaum", "milliulsan", "meleti", "bbangbeomdae"];
+const featuredIds: readonly StudioProjectId[] = ["devlink", "onmaum", "meleti", "milliulsan", "bbangbeomdae"];
 
 type IndexDetail = { summary: string; roles: readonly Role[]; tint: string; ink: string };
 type IconDetail = { icon: ReactNode; viewBox?: string };

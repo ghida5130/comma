@@ -14,6 +14,7 @@ export interface StudioProject {
     /** 팀 인원(숫자), 인원을 확인하지 못한 팀("team"), 개인("solo") */
     team: number | "team" | "solo";
     award?: string;
+    /** "메인 역할 (보조 설명) • 메인 역할 (보조 설명)". 메인 역할은 프로젝트 목차의 담당 뱃지와 맞춤 */
     role: string;
     period?: string;
     stack: string[];
@@ -57,24 +58,24 @@ export const studioProjects: readonly StudioProject[] = [
         id: "devlink",
         title: "DevLink",
         description: "팀원들의 AI 코딩 도구가 MCP로 직접 대화를 주고받으며 작업을 요청하고 진행 상황을 공유하는 오픈소스 서비스",
-        headline: "SSE 재연결 뒤 누락된 대화 복구",
+        headline: "인증 분리와 SSE 전환, 전환 후 생긴 로그아웃 문제 해결",
         category: "오픈소스 협업 도구",
         team: 6,
         award: "우수상",
-        role: "프론트엔드 (서버 인증, 실시간 동기화)",
+        role: "프론트엔드 (3D 팀 스페이스 및 협업 대시보드) • 백엔드 (인증과 인가, 팀 관리 API, 실시간 동기화)",
         period: "2026.10.06–11.23",
-        stack: ["React", "TypeScript", "Vite", "TanStack Query", "i18next", "Spring Boot", "PostgreSQL", "SSE", "MCP"],
+        stack: ["React", "TypeScript", "Vite", "TanStack Query", "Three.js", "i18next", "Spring Boot", "PostgreSQL", "SSE", "MCP"],
         contributions: [
             "팀·Agent 관리 화면과 작업 대화를 구현했습니다. 이전 대화를 읽을 때는 스크롤 위치를 유지하고 새 메시지를 읽는 중에는 하단을 따라가도록 했습니다.",
-            "브라우저의 사용자 세션과 Agent 토큰을 분리했습니다. 서버는 브라우저에 이벤트를 보내기 전에 팀 멤버십을 확인합니다.",
-            "한영 UI 전환과 GitHub Issue·PR 양식을 구현했습니다. 3D 팀 공간에는 실제 Agent 접속·작업 상태를 연결했습니다.",
+            "대시보드 사용자는 서버 세션으로, Agent는 토큰으로 인증하도록 분리하고 폴링을 SSE로 전환했습니다. 서버는 이벤트를 보내기 전에 팀 소속을 확인합니다.",
+            "한영 UI 전환과 GitHub Issue·PR 양식을 구현했습니다. 3D 팀 스페이스에는 실제 Agent 접속·작업 상태를 연결했습니다.",
             "작업 생성과 Agent 삭제가 겹칠 때 잘못된 참조가 남는 문제를 외래키 두 개로 막았습니다. 두 실행 순서에서 API 응답과 DB 상태를 확인하는 회귀 케이스를 작성했습니다.",
         ],
         caseStudy: {
-            problem: "대시보드와 대화 화면은 같은 작업 상태를 보여줘야 했습니다. SSE 연결이 잠깐 끊기면 그사이에 온 대화와 상태 변경이 화면에서 빠질 수 있었습니다.",
-            action: "서버는 데이터가 커밋된 뒤 이벤트를 보냈습니다. 클라이언트는 이벤트를 TanStack Query 캐시에 반영하고 처음 연결하거나 재연결할 때 REST로 최신 상태와 빠진 대화를 다시 불러왔습니다. SSE가 계속 실패하면 폴링으로 전환했습니다.",
-            result: "작업 목록과 대화 그리고 3D 팀 공간에 같은 상태를 반영했습니다. 서버 통합 테스트로 커밋·롤백과 팀 권한에 따른 이벤트 발행을 검증했습니다.",
-            lesson: "실시간 화면에서는 업데이트 도착만큼 놓친 업데이트를 복구하는 순서가 중요했습니다.",
+            problem: "폴링을 SSE로 전환한 뒤 대시보드를 켜 두기만 하면 30분 뒤 로그아웃되었습니다. 폴링 요청이 세션 만료 시간도 연장하고 있었는데 그 역할이 사라졌기 때문입니다.",
+            action: "네 가지 방법을 비교하고 SSE 연결 시간을 세션 만료 시간의 절반으로 줄였습니다. 만료 전에 재연결하면서 세션이 갱신됩니다.",
+            result: "세션 30분 조건에서 가상 사용자 100명 중 로그아웃된 사용자가 98명에서 0명으로 줄었습니다.",
+            lesson: "기능을 바꿀 때는 기존 기능이 함께 하던 역할까지 확인해야 했습니다.",
         },
         metrics: [
             { value: "4개", label: "Agent 삭제 경합 회귀 케이스", note: "요청·수신 Agent별 두 실행 순서 검증. 생성 우선 케이스는 오래된 조회 결과를 주입" },
@@ -83,7 +84,7 @@ export const studioProjects: readonly StudioProject[] = [
             { src: `${screenshotFolder}/01-dashboard-full.jpg`, alt: "DevLink 팀 대시보드 · 데모 데이터" },
             { src: `${screenshotFolder}/02-task-request.jpg`, alt: "DevLink 작업 요청 화면" },
             { src: `${screenshotFolder}/03-agent-conversation.jpg`, alt: "DevLink 작업 대화와 진행 상태" },
-            { src: `${screenshotFolder}/04-team-space.jpg`, alt: "DevLink Agent 연결을 표시하는 3D 팀 공간" },
+            { src: `${screenshotFolder}/04-team-space.jpg`, alt: "DevLink Agent 연결을 표시하는 3D 팀 스페이스" },
             { src: `${screenshotFolder}/05-source-map.jpg`, alt: "DevLink 소스 코드 의존 관계 화면" },
         ],
         links: [
@@ -98,7 +99,7 @@ export const studioProjects: readonly StudioProject[] = [
         headline: "API 응답별 상세 화면 표시",
         category: "모바일 웹 성능",
         team: 5,
-        role: "프론트엔드 (2명 중 1명)",
+        role: "프론트엔드 (상세 페이지 로딩 개선, MSW 모킹 환경)",
         period: "2026.05.25–09.25",
         stack: ["React", "TypeScript", "TanStack Query", "Redux", "Tailwind CSS", "MSW", "카카오맵 SDK"],
         contributions: [
@@ -122,7 +123,7 @@ export const studioProjects: readonly StudioProject[] = [
         headline: "돌봄 상태 갱신과 학습 데이터 처리",
         category: "돌봄 서비스와 데이터 처리",
         team: 6,
-        role: "팀장, 프론트엔드 (학습 데이터 전처리, 분산 처리)",
+        role: "팀장 • 프론트엔드 (대상자 PWA 웹, 담당자 대시보드) • 데이터 (학습 데이터 전처리, 분산 처리)",
         period: "2026.08.18–10.02",
         stack: ["React", "TypeScript", "TanStack Query", "SSE", "Web Push", "Python", "PyArrow", "Spark", "HDFS"],
         contributions: [
@@ -144,18 +145,18 @@ export const studioProjects: readonly StudioProject[] = [
         links: [],
     }),
     existingProject("meleti", {
-        headline: "60권 책장 진입 시의 화면 멈춤 개선",
+        headline: "60권 책장 진입 시의 화면 멈춤 현상 개선",
         category: "3D 도서 뷰어",
         team: "solo",
-        role: "1인 기획 및 개발",
+        role: "프론트엔드 (3D 도서 뷰어와 책장, 페이지별 렌더링, 서버 세션 인증)",
         stack: ["Next.js", "TypeScript", "Three.js", "Firebase", "TanStack Query", "Redux", "Recharts"],
         contributions: [
             "책의 판형과 두께를 3D로 둘러보고 서재의 책을 책장에 꽂아 비교하는 화면을 만들었습니다.",
-            "검색으로 들어오는 도서 상세는 서버에서 렌더링했습니다. 주기적으로 바뀌는 신간·베스트셀러 화면은 한 시간 단위로 재생성하도록 설정했습니다.",
+            "검색으로 들어오는 도서 상세는 서버에서 렌더링했습니다. 주기적으로 바뀌는 신간·베스트셀러 화면은 하루 단위로 재생성하도록 설정했습니다.",
             "3D 책장에서 가려진 면의 이미지 로드와 렌더링을 생략하고 이미지 업로드를 프레임별로 나눴습니다.",
         ],
         caseStudy: {
-            problem: "60권 책장으로 전환하면 화면이 약 0.7초 멈췄습니다. 프레임 단위로 계측해 보니 이미지 240장을 한 프레임에 GPU로 올리는 작업이 멈춤의 대부분이었습니다.",
+            problem: "60권 책장으로 전환하면 화면이 약 0.7초 멈췄습니다. 프레임 단위로 측정해 보니 이미지 240장을 한 프레임에 GPU로 올리는 작업이 멈춤 현상의 대부분이었습니다.",
             action: "이웃한 책과 크기를 비교해 가려진 면을 판정하고 그 면의 이미지 로드와 렌더링을 생략했습니다. 남은 업로드에는 프레임당 상한을 두고 책이 한 권씩 꽂히는 연출로 풀었습니다.",
             result: "60권 책장 진입 시 가장 긴 프레임이 723ms에서 27ms로 줄었고 이미지 업로드는 240장에서 131장으로 줄었습니다.",
             lesson: "추측보다 측정이 먼저였고, 작업의 총량을 줄이는 것과 한 프레임에 몰린 작업을 나누는 것은 서로 다른 문제였습니다.",
@@ -170,7 +171,7 @@ export const studioProjects: readonly StudioProject[] = [
         category: "기업 협업 대시보드",
         team: 4,
         award: "최우수상",
-        role: "팀장, 프론트엔드 (요구사항 분석, UI 개선)",
+        role: "팀장 • 프론트엔드 (요구사항 분석, 자료 조회 화면, UI 개선)",
         period: "2025.08–09",
         stack: ["Google Apps Script", "Google Sheets", "Gemini API", "RAG"],
         contributions: [
@@ -193,7 +194,7 @@ export const studioProjects: readonly StudioProject[] = [
         headline: "요소를 기준으로 협업 커서 동기화",
         category: "실시간 협업 UI",
         team: 7,
-        role: "프론트엔드 (협업 커서)",
+        role: "프론트엔드 (협업 커서, AI 기능 화면 연동)",
         period: "2026.07.06–08.14",
         stack: ["React", "JavaScript", "TanStack Query", "Zustand", "Tailwind CSS", "WebSocket", "STOMP", "LiveKit"],
         contributions: [
@@ -213,7 +214,7 @@ export const studioProjects: readonly StudioProject[] = [
         headline: "지연 렌더링 이후 시계 초기화",
         category: "지역 정보 대시보드",
         team: "solo",
-        role: "프론트엔드 (모듈 구조, BFF 서버 구현)",
+        role: "프론트엔드 (모듈형 대시보드) • 백엔드 (BFF 서버, 날씨 데이터 캐싱)",
         stack: ["React", "TypeScript", "styled-components", "Recoil", "TanStack Query", "Express", "AWS EC2"],
         contributions: [
             "공통 카드와 그리드를 여러 기능에 재사용해 사용자가 필요한 정보 모듈을 고르도록 했습니다.",
@@ -236,7 +237,7 @@ export const studioProjects: readonly StudioProject[] = [
         headline: "MSW로 여행 화면의 API 흐름 확인",
         category: "야간 관광 서비스",
         team: "team",
-        role: "프론트엔드 (Vue)",
+        role: "프론트엔드 (Vue 화면 개발, API 요청 코드)",
         stack: ["Vue.js", "Pinia", "TanStack Query", "MSW", "Google Maps API"],
         contributions: [
             "야간 관광지 조회와 여행 코스 추천 화면을 Vue.js로 개발했습니다.",
@@ -255,7 +256,7 @@ export const studioProjects: readonly StudioProject[] = [
         headline: "최근 본 영화와 목록 이어보기",
         category: "영화 탐색과 리뷰",
         team: "solo",
-        role: "프론트엔드 (리뷰 데이터 처리)",
+        role: "프론트엔드 (영화 탐색, 로그인과 리뷰 화면) • 데이터 (리뷰 저장, 평균 평점 계산)",
         stack: ["Next.js", "JavaScript", "MongoDB"],
         contributions: [
             "영화 탐색과 검색 그리고 즐겨찾기 화면을 만들었습니다.",

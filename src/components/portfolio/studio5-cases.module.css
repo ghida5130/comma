@@ -84,11 +84,23 @@
     bottom: -8%;
     z-index: 1;
     width: 57%;
-    padding: 8px 8px 21px;
+    padding: 8px 8px 7px;
     border-radius: 3px;
     background: #fff;
     box-shadow: 0 12px 26px #1b2d4d2e, 0 2px 5px #1b2d4d1f;
     transform: rotate(4deg);
+}
+
+/* 사진 아래 흰 여백에 적는 설명 */
+.emblemPhotoCaption {
+    display: block;
+    margin-top: 6px;
+    color: var(--case-muted);
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0;
+    line-height: 1.3;
+    text-align: left;
 }
 
 /* 사진 창: 확대한 사진이 창 밖으로 나가지 않게 자름 */
@@ -276,6 +288,7 @@
 .sourceLinks {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: 2px 14px;
     list-style: none;
 }
@@ -290,6 +303,21 @@
 .sourceLinks a:hover {
     color: var(--case-accent);
     text-decoration: underline;
+}
+
+/* 배포된 서비스로 가는 버튼 */
+.sourceLinks .serviceLink {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--case-accent);
+    color: #fff;
+}
+
+.sourceLinks .serviceLink:hover {
+    background: color-mix(in srgb, var(--case-accent) 86%, #000);
+    color: #fff;
+    text-decoration: none;
 }
 
 .stage {
@@ -630,6 +658,19 @@
     font-weight: 740;
 }
 
+/* 메인 역할이 여러 개면 역할 이름을 붙여 묶음을 나눔 */
+.dutyGroups {
+    display: grid;
+    gap: 16px;
+}
+
+.dutyGroups h5 {
+    margin-bottom: 6px;
+    color: var(--case-accent);
+    font-size: 0.96rem;
+    font-weight: 740;
+}
+
 .duties ul {
     display: grid;
     gap: 6px;
@@ -692,9 +733,6 @@
     font-weight: 740;
 }
 
-/* 제목과 수치 판 아래는 본문과 확실히 띄움 */
-.storyHeader:has(.metrics) { margin-bottom: clamp(20px, 2.4vw, 30px); }
-
 .storyHeader h4 {
     font-size: clamp(1.18rem, 1.75vw, 1.5rem);
     font-weight: 740;
@@ -703,95 +741,82 @@
     word-break: keep-all;
 }
 
-/* 문제 해결 과정에서 나온 수치: 제목과 본문 사이에 떠 있는 흰 판 하나로 묶어 층을 구분.
-   판 왼쪽에 "결과" 꼬리표, 항목 사이는 가는 세로선. "A → B"는 B를 강조 */
+/* 문제 해결의 수치: 제목 아래에서 본문 전체 폭을 채우는 타일. 첫 타일(대표 결과)은 프로젝트 색으로 채우고
+   나머지는 흰 바탕. 위에 항목 이름, 아래에 큰 숫자. "A → B"는 B를 강조 */
 .metrics {
     display: flex;
-    width: fit-content;
-    max-width: 100%;
     flex-wrap: wrap;
-    align-items: stretch;
-    gap: 12px 0;
-    margin-top: 12px;
-    padding: 14px clamp(16px, 2vw, 26px) 13px;
-    border: 1px solid var(--case-line);
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 10px 26px #1b2d4d14, 0 1px 3px #1b2d4d12;
-}
-
-.metrics::before {
-    align-self: center;
-    margin-right: clamp(14px, 1.8vw, 24px);
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: var(--case-soft);
-    color: var(--case-accent);
-    font-size: 0.8rem;
-    font-weight: 760;
-    content: "결과";
+    gap: 10px;
+    min-width: 0;
+    margin-top: 14px;
 }
 
 .metrics > div {
-    display: grid;
-    align-content: start;
-    gap: 4px;
-    padding-inline: clamp(16px, 2vw, 28px);
-    border-left: 1px solid var(--case-line);
+    --metric-ink: var(--case-ink);
+    --metric-muted: var(--case-muted);
+    --metric-value: var(--case-accent);
+    display: flex;
+    flex: 1 1 205px;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    min-width: 0;
+    padding: 16px clamp(16px, 1.8vw, 22px) 17px;
+    border: 1px solid color-mix(in srgb, var(--case-accent) 22%, transparent);
+    border-radius: 14px;
+    background: #fff;
 }
 
 .metrics > div:first-child {
-    padding-left: 0;
-    border-left: 0;
+    --metric-ink: #fff;
+    --metric-muted: #ffffffe0;
+    --metric-value: #fff;
+    flex-grow: 1.3;
+    border-color: transparent;
+    background: var(--case-accent);
 }
 
-.metrics > div:last-child { padding-right: 0; }
+/* 수치가 하나면 이름은 왼쪽, 숫자는 오른쪽에 한 줄로 */
+.metrics > div:only-child {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 8px 28px;
+}
 
 .metrics dt {
-    display: grid;
-    order: 2;
-    gap: 1px;
-    font-size: 0.88rem;
-    font-weight: 660;
-    line-height: 1.4;
+    color: var(--metric-ink);
+    font-size: clamp(0.98rem, 1.2vw, 1.08rem);
+    font-weight: 700;
+    line-height: 1.45;
+    word-break: keep-all;
 }
 
-.metrics small {
-    color: var(--case-muted);
-    font-size: 0.82rem;
-    font-weight: 500;
-}
+.metrics > div:only-child dt { flex: 1 1 260px; }
 
 .metricValue {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 8px;
-    order: 1;
+    gap: 2px 9px;
     margin: 0;
-    line-height: 1.12;
+    line-height: 1.05;
     word-break: keep-all;
 }
 
-.metricValue s {
-    color: var(--case-muted);
-    font-size: clamp(1rem, 1.35vw, 1.18rem);
-    font-weight: 620;
-    letter-spacing: -0.03em;
+.metricValue :is(s, i) {
+    color: var(--metric-muted);
+    font-size: clamp(1rem, 1.3vw, 1.18rem);
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     text-decoration: none;
 }
 
-.metricValue i {
-    color: var(--case-muted);
-    font-size: 0.98rem;
-    font-style: normal;
-}
-
 .metricValue strong {
-    color: var(--case-accent);
-    font-size: clamp(1.55rem, 2.4vw, 2.1rem);
-    font-weight: 780;
-    letter-spacing: -0.05em;
+    color: var(--metric-value);
+    font-size: clamp(1.8rem, 2.6vw, 2.45rem);
+    font-weight: 790;
+    letter-spacing: -0.045em;
 }
 
 .srOnly {
@@ -1101,16 +1126,16 @@
 
 
 /* 3D 요소 자리가 있는 문제 해결 구성
-   자리는 제목 오른쪽 빈 곳부터 첫 그림 오른쪽까지. 프로젝트 머리의 3D 요소보다 조금 좁고 조금 김 */
+   위쪽: 제목, 수치, 본문(문제 | 해결)의 오른쪽에 3D 요소. 아래쪽: 그림을 같은 너비와 높이로 나란히 */
 .storySlotGrid {
     display: grid;
-    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr) clamp(210px, 23vw, 310px);
+    grid-template-columns: minmax(0, 1fr) clamp(230px, 24vw, 330px);
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
-        "head head slot"
-        "text first slot"
-        "text rest rest";
-    align-items: start;
-    gap: clamp(14px, 1.8vw, 22px) clamp(18px, 2.4vw, 32px);
+        "head slot"
+        "text slot"
+        "figs figs";
+    gap: clamp(18px, 2.2vw, 28px) clamp(20px, 2.8vw, 40px);
 }
 
 .storySlotGrid > .storyHeader {
@@ -1118,18 +1143,18 @@
     margin-bottom: 0;
 }
 
-.storySlotGrid > .storyText { grid-area: text; }
-
-.storyFirst {
-    grid-area: first;
-    min-width: 0;
+.storySlotGrid > .storyText {
+    grid-area: text;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 18px clamp(18px, 2.4vw, 34px);
 }
 
-.storyRest {
+.storyFigures {
     display: grid;
-    grid-area: rest;
+    grid-area: figs;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
-    min-width: 0;
 }
 
 .storySlot {
@@ -1137,7 +1162,7 @@
     grid-area: slot;
     place-items: center;
     align-self: stretch;
-    min-height: clamp(260px, 27vw, 360px);
+    min-height: clamp(300px, 28vw, 400px);
     border: 1.5px dashed color-mix(in srgb, var(--case-accent) 38%, transparent);
     border-radius: 18px;
     color: color-mix(in srgb, var(--case-accent) 55%, transparent);
@@ -1147,20 +1172,16 @@
 }
 
 @container (max-width: 980px) {
-    .storySlotGrid {
-        grid-template-columns: minmax(0, 1fr) clamp(210px, 30cqw, 310px);
-        grid-template-areas:
-            "head slot"
-            "text slot"
-            "first first"
-            "rest rest";
-    }
+    .storySlotGrid { grid-template-columns: minmax(0, 1fr) clamp(210px, 30cqw, 310px); }
+    .storySlotGrid > .storyText,
+    .storyFigures { grid-template-columns: minmax(0, 1fr); }
 }
 
 @container (max-width: 620px) {
     .storySlotGrid {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "head" "text" "slot" "first" "rest";
+        grid-template-rows: none;
+        grid-template-areas: "head" "text" "slot" "figs";
     }
 
     .storySlot {

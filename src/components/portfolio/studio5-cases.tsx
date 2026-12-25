@@ -1,7 +1,7 @@
 import Image from "next/image";
 import FadeInSection from "@/components/atoms/animation/fadeInSection";
 import type { CSSProperties } from "react";
-import { caseDetails, mainProjectIds, type CaseDetail, type MainProjectId } from "@/data/caseDetails";
+import { caseDetails, mainProjectIds, type CaseDetail, type DutyGroup, type MainProjectId } from "@/data/caseDetails";
 import { studioCareer, studioProjects, teamLabel, type CareerKind, type StudioProject } from "@/data/portfolioStudio";
 import { prizeData } from "@/data/prizeData";
 import skillIconData from "@/data/skillIconData";
@@ -34,8 +34,8 @@ type CaseLayout = "split" | "reverse";
 const caseDesigns: Record<MainProjectId, { layout: CaseLayout; wash: string; surface: string; accent: string; soft: string; shots?: readonly string[]; darkStage?: boolean }> = {
     devlink: { layout: "split", wash: "#ebf3fa", surface: "#cce6fa", accent: "#245d91", soft: "#ebf3fa", shots: ["04-team-space", "01-dashboard-full", "03-agent-conversation", "05-source-map"] },
     onmaum: { layout: "reverse", wash: "#fef2e5", surface: "#ffca95", accent: "#9a4d28", soft: "#fef2e5", shots: ["onMaeum_main", "onMaeum_1", "onMaeum_2"] },
-    milliulsan: { layout: "split", wash: "#eaf3f7", surface: "#d7edf8", accent: "#1f6f8b", soft: "#eaf3f7", shots: ["milliulsan_1", "milliulsan_2", "milliulsan_3", "milliulsan_4"] },
-    meleti: { layout: "reverse", wash: "#eef0f2", surface: "#d9dce0", accent: "#3f4b5c", soft: "#eef0f2", shots: ["meleti_1", "meleti_2", "meleti_3", "meleti_4"] },
+    meleti: { layout: "split", wash: "#eef0f2", surface: "#d9dce0", accent: "#3f4b5c", soft: "#eef0f2", shots: ["meleti_1", "meleti_2", "meleti_3", "meleti_4"] },
+    milliulsan: { layout: "reverse", wash: "#eaf3f7", surface: "#d7edf8", accent: "#1f6f8b", soft: "#eaf3f7", shots: ["milliulsan_1", "milliulsan_2", "milliulsan_3", "milliulsan_4"] },
     bbangbeomdae: { layout: "split", wash: "#f7efe2", surface: "#efdfc7", accent: "#8a5a24", soft: "#f7efe2", shots: ["bbd_2", "bbd_main", "bbd_1", "bbd_3"] },
     gordi: { layout: "reverse", wash: "#f1ecf9", surface: "#e6d6f7", accent: "#5b4a9e", soft: "#f1ecf9", shots: ["gordi_1", "gordi_2", "gordi_main", "gordi_3"] },
     elephantB2B: { layout: "split", wash: "#dee9ff", surface: "#183e82", accent: "#324f86", soft: "#e8eefb", darkStage: true },
@@ -166,10 +166,34 @@ function ProjectMeta({ project }: { project: StudioProject }) {
     );
 }
 
+function DutyList({ items }: { items: readonly string[] }) {
+    return <ul role="list">{items.map((duty) => <li key={duty}>{rich(duty)}</li>)}</ul>;
+}
+
+function isGrouped(duties: CaseDetail["duties"]): duties is readonly DutyGroup[] {
+    return typeof duties[0] === "object";
+}
+
+function ProjectDuties({ duties }: { duties: CaseDetail["duties"] }) {
+    if (!isGrouped(duties)) return <DutyList items={duties} />;
+    return (
+        <div className={styles.dutyGroups}>
+            {duties.map(({ role, items }) => (
+                <div key={role}>
+                    <h5>{role}</h5>
+                    <DutyList items={items} />
+                </div>
+            ))}
+        </div>
+    );
+}
+
 function ProjectCase({ project, detail }: { project: StudioProject; detail?: CaseDetail }) {
     const { title, description, team } = project;
     const githubLinks = project.links.filter(({ label }) => label.includes("GitHub"));
     const id = project.id as MainProjectId;
+    // 배포 주소 버튼은 지금은 Meleti에만 표시
+    const serviceLink = id === "meleti" ? project.links.find(({ label }) => label === "서비스") : undefined;
     const { layout, wash, surface, accent, soft, shots, darkStage } = caseDesigns[id];
     const { duties, stories, architecture } = detail ?? caseDetails[id];
 
@@ -193,8 +217,11 @@ function ProjectCase({ project, detail }: { project: StudioProject; detail?: Cas
                     <div className={styles.titleRow}>
                         <CaseTitle id={id} title={title} />
                         <span className={styles.teamTag}>{teamLabel(team)}</span>
-                        {githubLinks.length > 0 && (
-                            <ul className={styles.sourceLinks} role="list" aria-label={`${title} GitHub`}>
+                        {(serviceLink || githubLinks.length > 0) && (
+                            <ul className={styles.sourceLinks} role="list" aria-label={`${title} 바로가기`}>
+                                {serviceLink && (
+                                    <li><a className={styles.serviceLink} href={serviceLink.href} target="_blank" rel="noopener noreferrer">서비스 바로가기 <span aria-hidden="true">↗</span></a></li>
+                                )}
                                 {githubLinks.map(({ href, label }) => (
                                     <li key={href}><a href={href}>{label} <span aria-hidden="true">↗</span></a></li>
                                 ))}
@@ -213,6 +240,7 @@ function ProjectCase({ project, detail }: { project: StudioProject; detail?: Cas
                                 <div className={styles.emblemPhotoView}>
                                     <Image src="/portfolio-studio/meleti3d/images/real_shelf.webp" alt="" width={1231} height={1040} sizes="320px" />
                                 </div>
+                                <span className={styles.emblemPhotoCaption}>실제 책장 사진</span>
                             </div>
                         )}
                     </div>}
@@ -223,14 +251,14 @@ function ProjectCase({ project, detail }: { project: StudioProject; detail?: Cas
                 <section className={styles.duties}>
                     <FadeInSection>
                         <h4>맡은 일</h4>
-                        <ul role="list">{duties.map((duty) => <li key={duty}>{rich(duty)}</li>)}</ul>
+                        <ProjectDuties duties={duties} />
                     </FadeInSection>
                 </section>
                 <div className={styles.stage} data-tone={darkStage ? "dark" : undefined}>
                     <FadeInSection><ProjectMedia project={project} shots={shots} /></FadeInSection>
                 </div>
             </div>
-            {stories.map(({ title: storyTitle, kind, metrics, problem, solution, visuals, slot }, index) => {
+            {stories.map(({ title: storyTitle, kind, labels = ["문제", "해결"], metrics, problem, solution, visuals, slot }, index) => {
                 const solvingCount = stories.filter((item) => !item.kind).length;
                 const header = (
                     <header className={styles.storyHeader}>
@@ -238,13 +266,13 @@ function ProjectCase({ project, detail }: { project: StudioProject; detail?: Cas
                         <h4>{storyTitle}</h4>
                         {metrics && (
                             <dl className={styles.metrics} aria-label="수치로 본 결과">
-                                {metrics.map(({ value, label, note }) => {
+                                {metrics.map(({ value, label }) => {
                                     const [before, after] = value.includes(" → ") ? value.split(" → ") : [undefined, value];
                                     return (
                                         <div key={label}>
-                                            <dt>{label}{note && <small>{note}</small>}</dt>
+                                            <dt>{label}</dt>
                                             <dd className={styles.metricValue}>
-                                                {before && <><s>{before}</s><i aria-hidden="true">→</i><span className={styles.srOnly}>에서</span></>}
+                                                {before && <><s>기존 {before}</s><i aria-hidden="true">→</i><span className={styles.srOnly}>에서</span></>}
                                                 <strong>{after}</strong>
                                             </dd>
                                         </div>
@@ -257,45 +285,36 @@ function ProjectCase({ project, detail }: { project: StudioProject; detail?: Cas
                 const text = (
                     <div className={styles.storyText}>
                         <div data-kind="problem">
-                            <h5>문제</h5>
+                            <h5>{labels[0]}</h5>
                             <ul role="list">{problem.map((line) => <li key={line}>{rich(line)}</li>)}</ul>
                         </div>
                         <div data-kind="solution">
-                            <h5>해결</h5>
+                            <h5>{labels[1]}</h5>
                             <ul role="list">{solution.map((line) => <li key={line}>{rich(line)}</li>)}</ul>
                         </div>
                     </div>
                 );
-                const [firstVisual, ...restVisuals] = visuals;
+                const figures = visuals.map((visual) => <CaseVisualFigure key={visual.title} visual={visual} />);
 
                 return (
                     <section key={storyTitle} className={styles.story}>
                         <FadeInSection>
-                            {slot && firstVisual ? (
-                                // 3D 요소 자리가 있는 구성: 자리는 제목 오른쪽부터 첫 그림 오른쪽까지 차지
+                            {slot ? (
+                                // 3D 요소 자리가 있는 구성: 위쪽은 제목과 본문 옆에 3D 요소, 아래쪽은 그림을 나란히
                                 <div className={styles.storySlotGrid}>
                                     {header}
                                     {text}
-                                    <div className={styles.storyFirst}><CaseVisualFigure visual={firstVisual} /></div>
                                     <div className={styles.storySlot} data-story-slot={slot} data-filled={hasStorySlotScene(slot) || undefined} aria-hidden="true">
                                         {hasStorySlotScene(slot) ? <StorySlotScene slot={slot} /> : <span>3D</span>}
                                     </div>
-                                    {restVisuals.length > 0 && (
-                                        <div className={styles.storyRest}>
-                                            {restVisuals.map((visual) => <CaseVisualFigure key={visual.title} visual={visual} />)}
-                                        </div>
-                                    )}
+                                    {figures.length > 0 && <div className={styles.storyFigures}>{figures}</div>}
                                 </div>
                             ) : (
                                 <>
                                     {header}
                                     <div className={styles.storyBody} data-visuals={visuals.length > 0}>
                                         {text}
-                                        {visuals.length > 0 && (
-                                            <div className={styles.storyVisuals}>
-                                                {visuals.map((visual) => <CaseVisualFigure key={visual.title} visual={visual} />)}
-                                            </div>
-                                        )}
+                                        {figures.length > 0 && <div className={styles.storyVisuals}>{figures}</div>}
                                     </div>
                                 </>
                             )}
